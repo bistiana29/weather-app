@@ -14,7 +14,7 @@ flowchart LR
     end
     subgraph KAPAN["2. Kapan diambil (153 kelurahan, per jam)"]
         BF["Backfill<br/>sekali, manual<br/>1 Jan 2022 – 11 Nov 2026<br/>parameter baru: s.d. 27 Nov 2026"]
-        H["Hourly<br/>tiap jam, Open-Meteo tiap 3 jam<br/>ambil ulang 7 hari terakhir"]
+        H["Hourly<br/>tiap jam, Open-Meteo tiap ≥ 2,5 jam<br/>ambil ulang 7 hari terakhir"]
         DR["Deep refresh<br/>tiap hari 03:33 WIB<br/>ambil ulang 120 hari, 1/7 kelurahan bergilir"]
     end
     subgraph KOSONG["3. Kalau data belum ada"]
@@ -103,7 +103,7 @@ Rincian dari diagram [Alur ETL](#alur-etl).
 
 | Workflow | Cron (UTC) | WIB | Lookback | Isi |
 |---|---|---|---|---|
-| `hourly.yml` | `7 * * * *` | tiap jam, menit ke-7 | 7 hari | NASA tiap jam; Open-Meteo hanya pada jam UTC kelipatan 3; semua 153 kelurahan |
+| `hourly.yml` | `7 * * * *` | tiap jam, menit ke-7 | 7 hari | NASA setiap run; Open-Meteo jika run Open-Meteo sukses terakhir ≥ 2,5 jam lalu; semua 153 kelurahan |
 | `deep_refresh.yml` | `33 20 * * *` | 03:33 setiap hari | 120 hari | kedua sumber untuk sekitar 22 kelurahan yang mendapat giliran hari itu |
 | `compact.yml` | `43 21 * * 0` | Senin 04:43 | – | memindahkan hourly lebih tua dari 130 hari dari Postgres ke Parquet |
 
@@ -112,7 +112,7 @@ Rincian dari diagram [Alur ETL](#alur-etl).
 - **Lookback 7 hari**: rentangnya dari 00:00 WIB enam hari lalu sampai jam yang sedang berjalan.
 - **Deep refresh bergilir**: kelurahan dipilih dengan `kelurahan_id % 7 == tanggal_WIB.toordinal() % 7`. `toordinal()` terus bertambah melewati pergantian tahun, jadi gilirannya tidak rusak di awal tahun. `CLOUD_AMT` NASA terbit sekitar 3 bulan terlambat, jadi kolom ini terisi oleh deep refresh, bukan oleh hourly.
 - **Compact**: batasnya 00:00 WIB (hari ini − 130 hari). Per bulan, data digabung ke Parquet, diunggah dan diverifikasi lewat `etag`, dicatat di `ringkasan_arsip`, dan baru setelah itu dihapus dari Postgres. Jika satu langkah gagal, baris di Postgres tetap ada.
-- **Open-Meteo hourly tiap 3 jam**: hanya pada jam UTC 00, 03, 06, …, yaitu 07, 10, 13, 16, 19, 22, 01, dan 04 WIB, untuk menghemat kuota. Setiap run memanggil Archive, Historical Forecast, dan Air Quality untuk 153 kelurahan (bobot 459), jadi jadwal memakai sekitar 3.700 per hari ditambah sekitar 210 untuk deep refresh. Penghitung kuota lokal membatasi 9.000 per hari UTC, 4.500 per jam, dan 500 per menit, dan mencatat bobot per endpoint.
+- **Open-Meteo hourly sekitar tiap 3 jam**: Open-Meteo diambil hanya jika run Open-Meteo hourly terakhir yang sukses di `ingestion_log` sudah 2,5 jam lalu atau lebih, untuk menghemat kuota. Jaraknya dihitung dari run terakhir, bukan dari jam UTC, karena jadwal GitHub sering terlambat; paling banyak sekitar 9 run per hari. Setiap run memanggil Archive, Historical Forecast, dan Air Quality untuk 153 kelurahan (bobot 459), jadi jadwal memakai paling banyak sekitar 4.100 per hari (9 run) ditambah sekitar 210 untuk deep refresh. Penghitung kuota lokal membatasi 9.000 per hari UTC, 4.500 per jam, dan 500 per menit, dan mencatat bobot per endpoint.
 - **HTTP 429 dan 5xx**: Open-Meteo dicoba ulang sampai 5 kali dengan jeda eksponensial atau sesuai header `Retry-After` (paling lama 300 detik). Jika tetap 429, atau NASA membalas 429, job berhenti tanpa menulis data dan run tampil gagal.
 - **Upsert COALESCE**: `fetched_at` hanya berubah jika baris menerima nilai non-NULL baru yang berbeda.
 - **Jadwal GitHub bersifat best effort**: run terjadwal bisa terlambat atau dilewati, terutama di awal jam; karena itu menitnya digeser ke :07, :33, dan :43. Celahnya ditutup oleh lookback. GitHub juga menonaktifkan jadwal repo publik yang tidak aktif selama 60 hari.

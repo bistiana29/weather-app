@@ -2,13 +2,13 @@
 Pengendali: job terjadwal hourly dan deep_refresh yang mengambil data hourly 153 kelurahan ke Postgres (lapis panas).
 
 Alur file: hourly.yml / deep_refresh.yml → ingest.py → extract.py, load.py
-Alur fungsi: main() → rotation_ids() (deep_refresh) → run() → _fetch_all() → extract.fetch_hourly() → load.upsert()
+Alur fungsi: main() → rotation_ids() (deep_refresh) / hours_since_openmeteo_hourly() (hourly) → run() → _fetch_all() → extract.fetch_hourly() → load.upsert()
 """
 import argparse
 import logging
 import sys
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from datetime import date, datetime, time as dtime, timedelta, timezone
+from datetime import date, datetime, time as dtime, timedelta
 
 import pandas as pd
 
@@ -69,6 +69,16 @@ def run(conn, job: str, source: str, kel_df: pd.DataFrame, start: datetime, end:
         return False
 
 
+# Menghitung jam sejak run Open-Meteo hourly terakhir yang sukses di ingestion_log; None bila belum pernah
+def hours_since_openmeteo_hourly(conn, now: datetime) -> float | None:
+    with conn.cursor() as cur:
+        cur.execute("SELECT max(selesai_at) FROM ingestion_log WHERE job = 'hourly' AND sumber = 'openmeteo' "
+                    "AND status = 'success'")
+        last = cur.fetchone()[0]
+    conn.commit()
+    return None if last is None else (now - last).total_seconds() / 3600
+
+
 # Membaca argumen, menghitung rentang lookback (WIB), memilih kelurahan, lalu memanggil run() per sumber
 def main(argv: list[str] | None = None) -> int:
     config.setup_logging()
@@ -100,13 +110,14 @@ def main(argv: list[str] | None = None) -> int:
         load.prepare(conn)
         try:
             for source in params.SOURCES:
-                # Open-Meteo hourly cukup tiap N jam untuk menghemat kuota; lookback 7 hari menutup jam yang terlewat.
-                if (args.job == "hourly" and source == "openmeteo" and not kel_ids
-                        and now.astimezone(timezone.utc).hour % config.OPENMETEO_HOURLY_EVERY_N_HOURS != 0):
-                    logger.info("Melewati openmeteo/hourly pada %s WIB (jadwal tiap %d jam: jam UTC kelipatan %d)",
-                                now.strftime("%H:%M"), config.OPENMETEO_HOURLY_EVERY_N_HOURS,
-                                config.OPENMETEO_HOURLY_EVERY_N_HOURS)
-                    continue
+                # Open-Meteo hourly cukup tiap sekitar 3 jam untuk menghemat kuota. Jarak dihitung dari run sukses
+                # terakhir, bukan dari jam UTC, karena jadwal GitHub sering terlambat; lookback 7 hari menutup sisanya.
+                if args.job == "hourly" and source == "openmeteo" and not kel_ids:
+                    gap = hours_since_openmeteo_hourly(conn, now)
+                    if gap is not None and gap < config.OPENMETEO_HOURLY_MIN_GAP_HOURS:
+                        logger.info("Melewati openmeteo/hourly: run sukses terakhir %.1f jam lalu (minimal %.1f jam)",
+                                    gap, config.OPENMETEO_HOURLY_MIN_GAP_HOURS)
+                        continue
                 ok = run(conn, args.job, source, kel_df, start, end) and ok
         except QUOTA_ERRORS:
             ok = False

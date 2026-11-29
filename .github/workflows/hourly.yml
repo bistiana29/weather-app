@@ -2,7 +2,7 @@ name: Hourly Weather Ingestion
 
 on:
   schedule:
-    # Tiap jam menit ke-7 UTC (menit ke-7 WIB). Open-Meteo hanya pada jam UTC kelipatan 3.
+    # Tiap jam menit ke-7 UTC (menit ke-7 WIB). Open-Meteo hanya jika run Open-Meteo sukses terakhir >= 2,5 jam lalu.
     - cron: "7 * * * *"
   workflow_dispatch:
 
