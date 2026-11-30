@@ -31,7 +31,13 @@
       "panelAdmin": "Panel Admin",
       "admin": "Admin",
       "pengaturan": "Pengaturan",
-      "keluar": "Keluar"
+      "keluar": "Keluar",
+      "bagianBeranda": "Bagian beranda",
+      "tentang": "Tentang",
+      "caraKerja": "Cara Kerja",
+      "parameter": "Parameter",
+      "peringatan": "Peringatan WA",
+      "faq": "FAQ"
     },
     "sidebar": {
       "lebarkan": "Lebarkan sidebar",
@@ -469,6 +475,13 @@
     },
     "faq": {
       "judul": "Pertanyaan umum",
+      "teks": "Jawaban singkat seputar sumber data, akurasi prediksi, dan peringatan WhatsApp.",
+      "ajakan": {
+        "judul": "Masih punya pertanyaan?",
+        "teks": "Jika jawaban yang Anda cari belum ada di sini, kirim email ke <email>{{email}}</email>.",
+        "tombol": "Kirim email",
+        "subjek": "Pertanyaan tentang Pemetaan Cuaca Ekstrem Surabaya"
+      },
       "resmi": {
         "tanya": "Apakah ini peringatan resmi BMKG?",
         "jawab": "Bukan. Informasi di sini adalah hasil prediksi model yang memakai kategori ambang BMKG sebagai acuan. Untuk peringatan resmi, ikuti kanal resmi BMKG."

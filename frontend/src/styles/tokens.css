@@ -79,6 +79,9 @@
   --durasi-sedang: 250ms;
   --durasi-lambat: 350ms;
   --easing: cubic-bezier(0.22, 1, 0.36, 1);
+  /* Navbar pulau: lebih lambat dengan ease-out lembut agar perubahan bentuk tidak terasa menyentak */
+  --durasi-pulau: 420ms;
+  --easing-pulau: cubic-bezier(0.32, 0.72, 0, 1);
 
   /* Tinggi elemen tetap */
   --tinggi-navbar: 68px;

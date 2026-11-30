@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { Accordion } from 'radix-ui'
-import { ArrowRight, BrainCircuit, ChevronDown, CloudDownload, MapPinned, Send, X } from 'lucide-react'
+import { ArrowRight, BrainCircuit, CloudDownload, Mail, MapPinned, Minus, Plus, Send, X } from 'lucide-react'
 import { motion } from 'motion/react'
 import { useMemo, useState } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
@@ -32,6 +32,8 @@ const LANGKAH = [
   { kunci: 'kirim', ikon: Send },
 ]
 const PERTANYAAN = ['resmi', 'akurasi', 'gratis', 'berhenti', 'data']
+// Alamat email untuk pertanyaan di luar FAQ
+const EMAIL_KONTAK = 'ridhobistian@gmail.com'
 const muncul = { initial: 'awal', whileInView: 'tampil', viewport: { once: true, amount: 0.2 }, variants: VARIAN_GRID }
 
 // Pop-up contoh di peta hero untuk kelurahan bernilai hujan tertinggi
@@ -111,7 +113,7 @@ function KartuPetaHero({ geojson, risikoHujan, indeks, besok }) {
   )
 }
 
-// Kartu satu parameter: ikon, nama, satuan, dan kategori Tabel 2.1 (hujan tampil sebagai skala 6 tingkat)
+// Kartu satu parameter: kepala (ikon, nama, satuan) dengan tautan peta di kanan, lalu kategori Tabel 2.1
 function KartuParameter({ parameter, besok }) {
   const { t } = useTranslation()
   const f = useFormat()
@@ -127,6 +129,10 @@ function KartuParameter({ parameter, besok }) {
           <p className="teks-sekunder">{t('landing.parameter.satuan', { satuan: t(`satuan.${parameter}`) })}</p>
         </div>
       </div>
+      <Link to={urlPeta({ color: parameter, date: besok })} className="kartu-parameter-tautan">
+        {t('landing.parameter.lihatPeta')}
+        <ArrowRight size={16} aria-hidden="true" />
+      </Link>
       <ol className="skala-kategori" aria-label={t('landing.parameter.kategori')}>
         {PARAMETER[parameter].kategori.map((k) => (
           <li key={k.label}>
@@ -137,10 +143,6 @@ function KartuParameter({ parameter, besok }) {
         ))}
       </ol>
       {parameter === 'hujan' && <p className="kartu-parameter-catatan">{t('landing.parameter.catatanHujan')}</p>}
-      <Link to={urlPeta({ color: parameter, date: besok })} className="kartu-parameter-tautan">
-        {t('landing.parameter.lihatPeta')}
-        <ArrowRight size={16} aria-hidden="true" />
-      </Link>
     </Card>
   )
 }
@@ -230,7 +232,7 @@ export default function Landing() {
         </ul>
       </section>
 
-      <motion.section className="tentang" aria-labelledby="tentang-judul" {...muncul}>
+      <motion.section id="tentang" className="tentang" aria-labelledby="tentang-judul" {...muncul}>
         <motion.div variants={VARIAN_KARTU} className="bagian-kepala-landing tentang-kepala">
           <h2 id="tentang-judul">{t('landing.tentang.judul')}</h2>
           <p className="teks-sekunder">{t('landing.tentang.teks')}</p>
@@ -270,7 +272,7 @@ export default function Landing() {
         </motion.div>
       </motion.section>
 
-      <section className="cara-kerja" aria-labelledby="cara-judul">
+      <section id="cara-kerja" className="cara-kerja" aria-labelledby="cara-judul">
         <h2 id="cara-judul">{t('landing.cara.judul')}</h2>
         <motion.ol className="cara-kerja-langkah" {...muncul}>
           {LANGKAH.map(({ kunci, ikon: Ikon }, i) => (
@@ -286,7 +288,7 @@ export default function Landing() {
         </motion.ol>
       </section>
 
-      <motion.section className="parameter" aria-labelledby="parameter-judul" {...muncul}>
+      <motion.section id="parameter" className="parameter" aria-labelledby="parameter-judul" {...muncul}>
         <motion.div variants={VARIAN_KARTU} className="bagian-kepala-landing">
           <h2 id="parameter-judul">{t('landing.parameter.judul')}</h2>
           <p className="teks-sekunder">{t('landing.parameter.teks')}</p>
@@ -300,7 +302,7 @@ export default function Landing() {
         </div>
       </motion.section>
 
-      <section className="peringatan" aria-labelledby="peringatan-judul">
+      <section id="peringatan" className="peringatan" aria-labelledby="peringatan-judul">
         <div className="peringatan-teks">
           <h2 id="peringatan-judul">{t('landing.wa.judul')}</h2>
           <p className="teks-sekunder">{t('landing.wa.teks')}</p>
@@ -321,19 +323,46 @@ export default function Landing() {
         </div>
       </section>
 
-      <motion.section className="faq" aria-labelledby="faq-judul" {...muncul}>
-        <motion.div variants={VARIAN_KARTU} className="bagian-kepala-landing">
+      <motion.section id="faq" className="faq" aria-labelledby="faq-judul" {...muncul}>
+        <motion.div variants={VARIAN_KARTU} className="faq-kepala">
           <h2 id="faq-judul">{t('landing.faq.judul')}</h2>
+          <p className="teks-sekunder">{t('landing.faq.teks')}</p>
         </motion.div>
-        <motion.div variants={VARIAN_KARTU}>
-          <Accordion.Root type="single" collapsible className="faq-daftar">
+        <motion.aside variants={VARIAN_KARTU} className="faq-ajakan" aria-labelledby="faq-ajakan-judul">
+          <Card variant="sorotan" className="faq-ajakan-kartu">
+            <div className="faq-ajakan-isi">
+              <span className="faq-ajakan-ikon" aria-hidden="true">
+                <Mail size={28} />
+              </span>
+              <h3 id="faq-ajakan-judul">{t('landing.faq.ajakan.judul')}</h3>
+              <p>
+                <Trans i18nKey="landing.faq.ajakan.teks" values={{ email: EMAIL_KONTAK }} components={{ email: <span className="faq-ajakan-email" /> }} />
+              </p>
+            </div>
+            <Button
+              as="a"
+              href={`mailto:${EMAIL_KONTAK}?subject=${encodeURIComponent(t('landing.faq.ajakan.subjek'))}`}
+              variant="terang"
+              ukuran="besar"
+              ikon={Mail}
+              className="faq-ajakan-tombol"
+            >
+              {t('landing.faq.ajakan.tombol')}
+            </Button>
+          </Card>
+        </motion.aside>
+        <motion.div variants={VARIAN_KARTU} className="faq-isi">
+          <Accordion.Root type="single" collapsible defaultValue={PERTANYAAN[0]} className="faq-daftar">
             {PERTANYAAN.map((k) => (
               <Accordion.Item key={k} value={k} className="faq-item">
                 <Accordion.Header asChild>
                   <h3>
                     <Accordion.Trigger className="faq-pemicu">
                       {t(`landing.faq.${k}.tanya`)}
-                      <ChevronDown size={20} aria-hidden="true" className="faq-panah" />
+                      <span className="faq-tanda" aria-hidden="true">
+                        <Plus size={18} className="faq-tanda-buka" />
+                        <Minus size={18} className="faq-tanda-tutup" />
+                      </span>
                     </Accordion.Trigger>
                   </h3>
                 </Accordion.Header>

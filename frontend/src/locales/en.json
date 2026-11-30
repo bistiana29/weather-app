@@ -31,7 +31,13 @@
       "panelAdmin": "Admin Panel",
       "admin": "Admin",
       "pengaturan": "Settings",
-      "keluar": "Log out"
+      "keluar": "Log out",
+      "bagianBeranda": "Home page sections",
+      "tentang": "About",
+      "caraKerja": "How It Works",
+      "parameter": "Parameters",
+      "peringatan": "WhatsApp Alerts",
+      "faq": "FAQ"
     },
     "sidebar": {
       "lebarkan": "Expand sidebar",
@@ -469,6 +475,13 @@
     },
     "faq": {
       "judul": "Frequently asked questions",
+      "teks": "Short answers about the data sources, forecast accuracy, and WhatsApp alerts.",
+      "ajakan": {
+        "judul": "Still have questions?",
+        "teks": "If the answer you need is not here, send an email to <email>{{email}}</email>.",
+        "tombol": "Send an email",
+        "subjek": "Question about Pemetaan Cuaca Ekstrem Surabaya"
+      },
       "resmi": {
         "tanya": "Is this an official BMKG warning?",
         "jawab": "No. The information here comes from model predictions that use BMKG category thresholds as a reference. For official warnings, follow BMKG's official channels."

@@ -134,6 +134,11 @@ main:focus {
   -webkit-overflow-scrolling: touch;
 }
 
+/* Tautan antar-section bergulir halus; target tidak tertutup navbar */
+html {
+  scroll-behavior: smooth;
+}
+
 /* Kurangi gerak: geser, putar, dan shimmer dihentikan; perubahan warna dan pudar tetap ada */
 @media (prefers-reduced-motion: reduce) {
   html {
