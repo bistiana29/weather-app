@@ -34,7 +34,7 @@
 .logo-sub {
   font-family: var(--font-teks);
   font-weight: 500;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--teks-sekunder);
 }
 
@@ -125,8 +125,8 @@
   color: var(--biru);
 }
 
-/* Sorotan aktif menu section: satu kapsul yang bergeser antar-tautan (motion layoutId) */
-.navbar-bagian .navbar-tautan {
+/* Sorotan aktif (section atau rute): satu kapsul per grup yang bergeser antar-tautan (motion layoutId) */
+.navbar-tautan {
   position: relative;
   isolation: isolate;
 }
@@ -144,17 +144,12 @@
   background: rgba(160, 224, 239, 0.16);
 }
 
-.navbar-bagian .navbar-tautan[aria-current] {
+.navbar-tautan[aria-current] {
   color: var(--biru);
 }
 
-.navbar.pulau .navbar-bagian .navbar-tautan[aria-current] {
+.navbar.pulau .navbar-tautan[aria-current] {
   color: var(--putih);
-}
-
-.navbar-tautan.aktif {
-  color: var(--biru);
-  background: var(--sorot-muda);
 }
 
 .navbar-bagian .navbar-tautan {
@@ -162,7 +157,7 @@
   font-size: 14px;
 }
 
-/* Pulau mengambang: bar menyusut menjadi kapsul navy di tengah atas setelah Landing digulir */
+/* Pulau mengambang: bar menyusut menjadi kapsul navy di tengah atas setelah halaman digulir */
 .navbar.pulau {
   background: transparent;
   backdrop-filter: none;
@@ -199,11 +194,6 @@
 }
 
 .navbar.pulau .navbar-tautan:hover {
-  color: var(--putih);
-}
-
-.navbar.pulau .navbar-tautan.aktif {
-  background: rgba(160, 224, 239, 0.16);
   color: var(--putih);
 }
 
@@ -340,7 +330,7 @@
     border: 0;
     background: transparent;
     color: var(--teks-sekunder);
-    font-size: 12px;
+    font-size: 13px;
     font-weight: 600;
     text-decoration: none;
   }
@@ -584,26 +574,39 @@
 }
 
 /* Sidebar versi mobile */
-.sidebar-mobile-atas {
-  position: sticky;
-  top: 0;
-  z-index: 1000;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
+/* Bilah atas Settings dan Admin di mobile: pola pulau yang sama dengan area publik */
+.navbar-aplikasi .logo {
+  min-width: var(--target-sentuh);
+}
+
+.navbar-aplikasi .navbar-isi {
   height: 60px;
-  padding: 0 12px 0 16px;
+}
+
+.navbar-aplikasi.nada-terang {
   background: var(--permukaan);
-  border-bottom: 1px solid var(--garis);
+  backdrop-filter: none;
+  border-bottom-color: var(--garis);
 }
 
-.sidebar-mobile-atas.nada-gelap {
+.navbar-aplikasi.nada-gelap {
   background: var(--navy);
-  border-color: var(--navy);
+  backdrop-filter: none;
+  border-bottom-color: var(--navy);
 }
 
-.sidebar-mobile-atas.nada-gelap .tombol-ikon {
+.navbar-aplikasi.nada-gelap .tombol-ikon,
+.navbar.pulau .sidebar-mobile-aksi .tombol-ikon {
   color: var(--putih);
+}
+
+.navbar.pulau .sidebar-mobile-aksi .tombol-ikon:hover {
+  background: rgba(160, 224, 239, 0.16);
+}
+
+.navbar-aplikasi.pulau {
+  background: transparent;
+  border-bottom-color: transparent;
 }
 
 .sidebar-mobile-aksi {
@@ -845,6 +848,10 @@
     min-width: 0;
   }
 
+  .navbar-aplikasi .logo {
+    min-width: var(--target-sentuh);
+  }
+
   .navbar .logo-teks {
     min-width: 0;
     font-size: 0.8125rem;
@@ -926,5 +933,16 @@
   .page-header-kontrol .cari {
     flex: 1 1 100%;
     order: -1;
+  }
+}
+
+/* Selama kartu ajakan WA mengambang, footer memberi ruang di kaki agar teksnya tidak tertutup di akhir halaman */
+.layout-publik:has(.kartu-wa) .footer {
+  padding-bottom: 220px;
+}
+
+@media (max-width: 767px) {
+  .layout-publik:has(.kartu-wa) .footer {
+    padding-bottom: calc(var(--tinggi-nav-bawah) + 220px);
   }
 }

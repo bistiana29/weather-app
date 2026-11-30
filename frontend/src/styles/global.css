@@ -73,7 +73,7 @@ svg {
 
 /* Focus ring keyboard */
 :focus-visible {
-  outline: 3px solid var(--langit);
+  outline: 3px solid var(--cincin);
   outline-offset: 2px;
 }
 
@@ -99,8 +99,19 @@ svg {
   top: 12px;
 }
 
-main:focus {
+/* Main menerima fokus dari tautan lewati; garis hanya tampil saat fokus keyboard */
+main:focus:not(:focus-visible) {
   outline: none;
+}
+
+/* Permukaan navy memakai cincin langit agar tetap 3:1 terhadap latarnya */
+.navbar.pulau,
+.nada-gelap,
+.kartu-sorotan,
+.cara-kerja,
+.auth-admin,
+.halaman-mandiri:has(.auth-admin) {
+  --cincin: var(--langit);
 }
 
 .sr-only {
@@ -137,6 +148,8 @@ main:focus {
 /* Tautan antar-section bergulir halus; target tidak tertutup navbar */
 html {
   scroll-behavior: smooth;
+  /* Elemen yang difokus atau dituju tautan tidak berhenti di bawah navbar pulau */
+  scroll-padding-top: 80px;
 }
 
 /* Kurangi gerak: geser, putar, dan shimmer dihentikan; perubahan warna dan pudar tetap ada */
@@ -165,8 +178,11 @@ html {
 /* Halaman mandiri tanpa navbar (autentikasi) */
 .halaman-mandiri {
   min-height: 100vh;
-  padding: 24px 16px;
   background: var(--latar);
+}
+
+.halaman-mandiri-isi {
+  padding: 24px 16px 40px;
 }
 
 /* Login admin memakai latar navy agar jelas berbeda dari area publik */

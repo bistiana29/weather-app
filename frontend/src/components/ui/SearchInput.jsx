@@ -6,7 +6,7 @@ import '../../styles/components/ui.css'
 const MAKS_HASIL = 8
 
 // Kolom cari dengan daftar saran (combobox yang bisa dioperasikan keyboard)
-export default function SearchInput({ items, onSelect, placeholder, label, autoFocus = false, disabled = false, className = '' }) {
+export default function SearchInput({ items, onSelect, placeholder, label, labelTampil = false, autoFocus = false, disabled = false, className = '' }) {
   const { t } = useTranslation()
   const id = useId()
   const inputRef = useRef(null)
@@ -59,7 +59,7 @@ export default function SearchInput({ items, onSelect, placeholder, label, autoF
 
   return (
     <div className={`cari ${disabled ? 'nonaktif' : ''} ${className}`}>
-      <label htmlFor={id} className="sr-only">{label ?? t('umum.cari.label')}</label>
+      <label htmlFor={id} className={labelTampil ? 'field-label cari-label' : 'sr-only'}>{label ?? t('umum.cari.label')}</label>
       <div className="cari-kotak">
         <Search size={18} aria-hidden="true" className="cari-ikon" />
         <input

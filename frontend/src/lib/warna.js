@@ -15,4 +15,4 @@ export const WARNA = {
 }
 
 // Gaya label sumbu grafik (12 px agar tetap terbaca)
-export const SUMBU_GRAFIK = { fontSize: 12, fill: WARNA.teksSekunder }
+export const SUMBU_GRAFIK = { fontSize: 13, fill: WARNA.teksSekunder }

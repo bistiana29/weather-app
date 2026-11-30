@@ -3,27 +3,26 @@ import { motion } from 'motion/react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import PemilihBahasa from '../ui/PemilihBahasa'
-import Logo from './Logo'
 import '../../styles/components/layout.css'
 
-// Wadah kartu terpusat untuk halaman autentikasi; varian admin memakai identitas panel admin
+// Wadah kartu terpusat untuk halaman autentikasi; logo dan bahasa ada di navbar, kecuali varian admin yang berdiri sendiri
 export default function KartuAuth({ judul, subjudul, children, kaki, lebar = 'sempit', varian = 'publik' }) {
   const { t } = useTranslation()
   const admin = varian === 'admin'
   return (
     <div className={`auth ${admin ? 'auth-admin' : ''}`}>
-      <div className="auth-bahasa">
-        <PemilihBahasa />
-      </div>
-      {admin ? (
-        <p className="auth-tanda-admin">
-          <span className="judul-admin-ikon" aria-hidden="true">
-            <ShieldCheck size={20} />
-          </span>
-          {t('auth.panelAdmin')}
-        </p>
-      ) : (
-        <Logo />
+      {admin && (
+        <>
+          <div className="auth-bahasa">
+            <PemilihBahasa />
+          </div>
+          <p className="auth-tanda-admin">
+            <span className="judul-admin-ikon" aria-hidden="true">
+              <ShieldCheck size={20} />
+            </span>
+            {t('auth.panelAdmin')}
+          </p>
+        </>
       )}
       <motion.section
         className={`auth-kartu auth-${lebar}`}

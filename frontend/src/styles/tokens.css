@@ -62,6 +62,9 @@
   --jarak-bento: 20px;
   --target-sentuh: 44px;
 
+  /* Cincin fokus: biru di permukaan terang (6,5:1), langit di permukaan navy (lihat global.css) */
+  --cincin: var(--biru);
+
   /* Tipografi */
   --font-heading: 'Montserrat', system-ui, sans-serif;
   --font-teks: 'Plus Jakarta Sans', system-ui, sans-serif;
@@ -71,7 +74,7 @@
   --fs-sub: 1rem;
   --fs-teks: 0.9375rem;
   --fs-kecil: 0.8125rem;
-  --fs-mini: 0.75rem;
+  --fs-mini: 0.8125rem;
   --tracking-judul: -0.02em;
 
   /* Motion */

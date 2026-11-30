@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { Tooltip } from 'radix-ui'
 import { createBrowserRouter, Navigate, Outlet, RouterProvider, useLocation, useParams } from 'react-router'
 import AdminLayout from './components/layout/AdminLayout'
+import NavbarPublik from './components/layout/NavbarPublik'
 import PublicLayout from './components/layout/PublicLayout'
 import UserLayout from './components/layout/UserLayout'
 import ProtectedRoute from './components/ProtectedRoute'
@@ -36,13 +37,16 @@ function AlihkanPetaLama() {
   return <Navigate to={`/risk-map?${query.toString()}`} replace />
 }
 
-// Wadah halaman autentikasi tanpa navbar
+// Wadah halaman autentikasi dengan navbar pulau yang sama seperti area publik; login admin tetap terpisah
 function HalamanMandiri() {
   const { t } = useTranslation()
+  const { pathname } = useLocation()
+  const admin = pathname === '/login/dev'
   return (
     <div className="halaman-mandiri">
       <a href="#konten" className="lewati">{t('umum.lewatiKonten')}</a>
-      <main id="konten" tabIndex={-1}>
+      {!admin && <NavbarPublik />}
+      <main id="konten" tabIndex={-1} className="halaman-mandiri-isi">
         <Outlet />
       </main>
     </div>

@@ -715,7 +715,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: 4px 14px;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--navy);
 }
 
@@ -749,7 +749,7 @@
   border-radius: 10px;
   background: var(--putih);
   box-shadow: var(--shadow-2);
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .grafik-tooltip-nilai {
@@ -865,7 +865,7 @@
   display: flex;
   flex-direction: column;
   gap: 6px;
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .ubin-bar {

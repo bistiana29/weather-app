@@ -431,7 +431,8 @@
       "sumberTeks": "Hourly weather data comes from NASA POWER and Open-Meteo at a point for each kelurahan, validated against observations from BMKG stations in Surabaya.",
       "stasiunBmkg": "BMKG stations (validation)",
       "batasJudul": "Updates and limitations",
-      "batasTeks": "Forecasts are updated daily at 12:00 WIB for the next day, 00:00–23:59 WIB. They are model predictions, not official BMKG warnings; for safety decisions, follow official BMKG information."
+      "batasTeks": "Forecasts are updated daily at 12:00 WIB for the next day, 00:00–23:59 WIB. They are model predictions, not official BMKG warnings; for safety decisions, follow official BMKG information.",
+      "petaAlt": "Boundaries of the 153 kelurahan in Surabaya"
     },
     "cara": {
       "judul": "How it works",
@@ -450,6 +451,13 @@
       "kirim": {
         "judul": "Alerts are sent",
         "teks": "At 12:00 WIB, alerts are sent to registered users on WhatsApp."
+      },
+      "teks": "From hourly weather data to the WhatsApp message, the process runs automatically every day.",
+      "langkahKe": "Step {{n}}",
+      "fragmen": {
+        "perJam": "hourly",
+        "titik": "{{n}} kelurahan points",
+        "jam24": "24 hours"
       }
     },
     "parameter": {
@@ -471,7 +479,9 @@
       "daftar": "Sign up now",
       "atur": "Manage alerts",
       "catatanBahasa": "WhatsApp alerts are currently sent in Indonesian.",
-      "contohAria": "Sample WhatsApp alert message"
+      "contohAria": "Sample WhatsApp alert message",
+      "pengirim": "Info Cuaca SBY",
+      "dikirim": "WhatsApp · daily at 12.00 WIB"
     },
     "faq": {
       "judul": "Frequently asked questions",

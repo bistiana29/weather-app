@@ -431,7 +431,8 @@
       "sumberTeks": "Data cuaca per jam diambil dari NASA POWER dan Open-Meteo untuk titik setiap kelurahan, lalu divalidasi dengan data observasi stasiun BMKG di Surabaya.",
       "stasiunBmkg": "Stasiun BMKG (validasi)",
       "batasJudul": "Pembaruan dan keterbatasan",
-      "batasTeks": "Prediksi diperbarui setiap hari pukul 12.00 WIB untuk esok hari 00.00–23.59 WIB. Hasilnya adalah prediksi model, bukan peringatan resmi BMKG; untuk keputusan keselamatan, ikuti informasi resmi BMKG."
+      "batasTeks": "Prediksi diperbarui setiap hari pukul 12.00 WIB untuk esok hari 00.00–23.59 WIB. Hasilnya adalah prediksi model, bukan peringatan resmi BMKG; untuk keputusan keselamatan, ikuti informasi resmi BMKG.",
+      "petaAlt": "Batas 153 kelurahan di Kota Surabaya"
     },
     "cara": {
       "judul": "Cara kerja",
@@ -450,6 +451,13 @@
       "kirim": {
         "judul": "Peringatan dikirim",
         "teks": "Pukul 12.00 WIB, peringatan dikirim ke WhatsApp pengguna terdaftar."
+      },
+      "teks": "Dari data cuaca per jam sampai pesan WhatsApp, prosesnya berjalan otomatis setiap hari.",
+      "langkahKe": "Langkah {{n}}",
+      "fragmen": {
+        "perJam": "per jam",
+        "titik": "{{n}} titik kelurahan",
+        "jam24": "24 jam"
       }
     },
     "parameter": {
@@ -471,7 +479,9 @@
       "daftar": "Daftar sekarang",
       "atur": "Atur peringatan",
       "catatanBahasa": "Peringatan WhatsApp saat ini dikirim dalam bahasa Indonesia.",
-      "contohAria": "Contoh pesan peringatan WhatsApp"
+      "contohAria": "Contoh pesan peringatan WhatsApp",
+      "pengirim": "Info Cuaca SBY",
+      "dikirim": "WhatsApp · setiap hari pukul 12.00 WIB"
     },
     "faq": {
       "judul": "Pertanyaan umum",
