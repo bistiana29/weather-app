@@ -1,0 +1,264 @@
+/* Header dan footer situs, dipakai beranda, Peta Risiko, 404, dan halaman autentikasi (footer lengkap dengan ketentuan hanya di beranda).
+   Di beranda isinya sejajar wadah 1280 px; di halaman lain sejajar isi halaman (maks. 1440 px, tepi 32 px). */
+.layout-publik,
+.halaman-mandiri {
+  --gut-situs: 32px;
+  --lebar-situs: 1376px;
+  --padt-situs: 96px;
+  --fs-h2-situs: clamp(1.875rem, 1.2rem + 1.8vw, 2.75rem);
+  --fs-h3-situs: 1.25rem;
+}
+
+.layout-publik[data-beranda] {
+  --gut-situs: 80px;
+  --lebar-situs: 1280px;
+  --padt-situs: 120px;
+}
+
+@media (max-width: 1023px) {
+  .layout-publik[data-beranda] {
+    --gut-situs: 48px;
+  }
+}
+
+@media (max-width: 767px) {
+  .layout-publik,
+  .halaman-mandiri,
+  .layout-publik[data-beranda] {
+    --gut-situs: 16px;
+    --padt-situs: 72px;
+    --fs-h3-situs: 1.125rem;
+  }
+}
+
+/* Header: wordmark berwarna di bilah terang, isi sejajar dengan wadah halaman */
+.lb-navbar .navbar-isi {
+  padding-inline: max(var(--gut-situs), (100% - var(--lebar-situs)) / 2);
+}
+
+/* Tautan akun (Masuk, Pengaturan, atau Panel Admin) berdiri di samping tombol buka peta */
+.lb-akun {
+  flex-shrink: 0;
+}
+
+.lb-merek {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target-sentuh);
+  flex-shrink: 0;
+}
+
+.lb-merek img {
+  display: block;
+  width: auto;
+  height: 32px;
+}
+
+.lb-menu-tombol {
+  display: none;
+}
+
+/* Menu ringkas di layar sempit: panel penuh lebar tepat di bawah header */
+.lb-menu-ringkas {
+  position: fixed;
+  top: var(--tinggi-navbar);
+  left: 0;
+  right: 0;
+  z-index: 999;
+  display: flex;
+  flex-direction: column;
+  padding: 8px var(--gut-situs) 16px;
+  border-bottom: 1px solid var(--garis);
+  background: var(--permukaan);
+  box-shadow: var(--shadow-3);
+}
+
+.lb-menu-ringkas-tautan {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 56px;
+  border-bottom: 1px solid var(--garis);
+  color: var(--navy);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.lb-menu-ringkas-tautan[aria-current] {
+  color: var(--biru);
+}
+
+.lb-menu-ringkas-peta {
+  border-bottom: 0;
+  color: var(--biru);
+}
+
+@media (max-width: 1099px) {
+  .lb-menu {
+    display: none;
+  }
+
+  .lb-menu-tombol {
+    display: inline-flex;
+  }
+}
+
+@media (max-width: 639px) {
+  .lb-aksi-peta {
+    display: none;
+  }
+
+  .lb-merek img {
+    height: 28px;
+  }
+}
+
+
+/* Footer Syarat & Ketentuan: section navy terakhir berisi poin ketentuan, disclaimer, dan hak cipta */
+.lb-tnc {
+  padding: var(--padt-situs) 0 40px;
+  background: var(--navy);
+  color: var(--putih);
+  --cincin: var(--langit);
+}
+
+.lb-tnc-wrap {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 48px 24px;
+  width: min(100% - 2 * var(--gut-situs), var(--lebar-situs));
+  margin-inline: auto;
+}
+
+.lb-tnc-ketentuan {
+  grid-column: 1 / span 7;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.lb-tnc h2,
+.lb-tnc h3 {
+  font-family: var(--font-heading);
+  font-weight: 700;
+}
+
+.lb-tnc h2 {
+  font-size: var(--fs-h2-situs);
+  line-height: 1.15;
+  letter-spacing: var(--tracking-judul);
+  color: var(--putih);
+}
+
+.lb-tnc p {
+  max-width: 62ch;
+  line-height: 1.6;
+  color: #d6e6f2;
+}
+
+.lb-tnc-daftar {
+  counter-reset: tnc;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lb-tnc-daftar li {
+  counter-increment: tnc;
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr);
+  gap: 12px;
+  padding: 14px 0;
+  border-top: 1px solid rgba(160, 224, 239, 0.2);
+  line-height: 1.6;
+  color: var(--putih);
+}
+
+.lb-tnc-daftar li::before {
+  content: counter(tnc, decimal-leading-zero);
+  font-family: var(--font-heading);
+  font-weight: 700;
+  color: var(--langit);
+}
+
+.lb-tnc-disclaimer {
+  grid-column: 9 / -1;
+  align-self: start;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 28px;
+  border: 1px solid rgba(160, 224, 239, 0.3);
+  border-radius: var(--radius-kartu);
+  background: var(--navy-gelap);
+}
+
+.lb-tnc-disclaimer svg {
+  color: var(--langit);
+}
+
+.lb-tnc-disclaimer h3 {
+  font-size: var(--fs-h3-situs);
+  color: var(--putih);
+}
+
+.lb-tnc-kaki {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-top: 24px;
+  border-top: 1px solid rgba(160, 224, 239, 0.2);
+}
+
+.lb-tnc-kaki img {
+  width: auto;
+  height: 32px;
+}
+
+.lb-tnc-kaki p {
+  font-size: var(--fs-kecil);
+}
+
+/* Footer ringkas di luar beranda: disclaimer dan sumber data satu baris di atas hak cipta */
+.lb-tnc-ringkas {
+  padding-top: 40px;
+}
+
+.lb-tnc-ringkas .lb-tnc-wrap {
+  gap: 24px;
+}
+
+.lb-tnc-ringkas-info {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.lb-tnc-ringkas-info svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: var(--langit);
+}
+
+.lb-tnc-ringkas-info p {
+  max-width: none;
+}
+
+.lb-tnc-ringkas-info strong {
+  color: var(--putih);
+  font-weight: 600;
+}
+
+@media (max-width: 1023px) {
+  .lb-tnc-ketentuan,
+  .lb-tnc-disclaimer {
+    grid-column: 1 / -1;
+  }
+}

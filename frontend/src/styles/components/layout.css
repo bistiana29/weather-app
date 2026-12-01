@@ -10,15 +10,11 @@
 }
 
 .logo-tanda {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+  display: block;
   width: 40px;
   height: 40px;
   flex-shrink: 0;
-  border-radius: 14px;
-  background: var(--navy);
-  color: var(--putih);
+  object-fit: contain;
 }
 
 .logo-teks {
@@ -131,9 +127,51 @@
   color: var(--biru);
 }
 
-.navbar-bagian .navbar-tautan {
-  padding: 0 12px;
+/* Proporsi kontrol navbar: semua tinggi visual 36 px (64% bilah 56 px, ruang 10 px atas-bawah), huruf 14 px;
+   area sentuh tetap 44 px lewat pseudo-elemen tak terlihat */
+.navbar .navbar-tautan,
+.navbar .btn {
+  position: relative;
+  min-height: 36px;
   font-size: 14px;
+}
+
+.navbar .navbar-tautan {
+  padding: 0 12px;
+}
+
+.navbar .btn {
+  padding: 0 16px;
+}
+
+.navbar .tombol-ikon {
+  position: relative;
+  width: 36px;
+  height: 36px;
+}
+
+.navbar .navbar-tautan::after,
+.navbar .btn::after,
+.navbar .tombol-ikon::after {
+  content: '';
+  position: absolute;
+  inset: -4px 0;
+}
+
+.navbar .tombol-ikon::after {
+  inset: -4px;
+}
+
+.navbar .pilih-bahasa {
+  padding: 2px;
+}
+
+.navbar .pilih-bahasa-tombol {
+  min-height: 30px;
+}
+
+.navbar .pilih-bahasa-tombol::before {
+  inset: -7px 0;
 }
 
 /* Tautan section disembunyikan saat ruang navbar tidak cukup */
@@ -156,52 +194,6 @@
   padding: 28px 32px 32px;
 }
 
-.footer {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 12px 32px;
-  padding: 28px 32px;
-  border-top: 1px solid var(--garis);
-  background: var(--permukaan);
-  font-size: var(--fs-kecil);
-  color: var(--teks-sekunder);
-}
-
-.footer-utama {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  max-width: 70ch;
-}
-
-.footer-sumber {
-  color: var(--navy);
-  font-weight: 600;
-}
-
-.footer-aksi {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-}
-
-.footer-hak {
-  grid-column: 1 / -1;
-  padding-top: 12px;
-  border-top: 1px solid var(--garis);
-}
-
-@media (max-width: 767px) {
-  .footer {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .footer-aksi {
-    flex-wrap: wrap;
-  }
-}
-
 /* Navigasi bawah (mobile) */
 .nav-bawah {
   display: none;
@@ -220,9 +212,8 @@
     padding: 16px 16px 24px;
   }
 
-  .footer {
-    padding: 16px 16px calc(var(--tinggi-nav-bawah) + 16px);
-    font-size: 13px;
+  .layout-publik .lb-tnc {
+    padding-bottom: calc(var(--tinggi-nav-bawah) + 40px);
   }
 
   .nav-bawah {
@@ -497,10 +488,6 @@
 /* Bilah atas Settings dan Admin di mobile: header yang sama dengan area publik, nada terang atau navy */
 .navbar-aplikasi .logo {
   min-width: var(--target-sentuh);
-}
-
-.navbar-aplikasi {
-  height: 60px;
 }
 
 .navbar-aplikasi.nada-terang {
@@ -854,12 +841,12 @@
 }
 
 /* Selama kartu ajakan WA mengambang, footer memberi ruang di kaki agar teksnya tidak tertutup di akhir halaman */
-.layout-publik:has(.kartu-wa) .footer {
+.layout-publik:has(.kartu-wa) .lb-tnc {
   padding-bottom: 220px;
 }
 
 @media (max-width: 767px) {
-  .layout-publik:has(.kartu-wa) .footer {
+  .layout-publik:has(.kartu-wa) .lb-tnc {
     padding-bottom: calc(var(--tinggi-nav-bawah) + 220px);
   }
 }
