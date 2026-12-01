@@ -615,26 +615,6 @@
   color: var(--teks-sekunder);
 }
 
-/* Info model aktif di dialog grafik */
-.panel-model {
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
-  padding-top: 12px;
-  border-top: 1px solid var(--garis);
-  font-size: var(--fs-kecil);
-  color: var(--teks-sekunder);
-}
-
-.panel-model svg {
-  flex-shrink: 0;
-  margin-top: 2px;
-}
-
-.panel-model strong {
-  color: var(--navy);
-}
-
 /* Prakiraan per jam: grafik garis bertumpuk, satu baris per parameter dengan sumbu jam bersama */
 .gj {
   --gj-label: 132px;
@@ -682,21 +662,22 @@
   border-top: 2px dashed var(--data-4);
 }
 
+.gj-legenda-jam {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 18px;
+  border-radius: 4px;
+  background: var(--pita-ekstrem);
+}
+
 .gj-legenda-titik {
   width: 10px;
   height: 10px;
   border-radius: 50%;
   background: var(--data-4);
   box-shadow: 0 0 0 2px var(--permukaan), 0 0 0 3.5px var(--data-4);
-}
-
-/* Tautan dialog grafik 48 jam di ujung kanan kepala section */
-.gj-bandingkan {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  margin-left: auto;
-  font-size: var(--fs-kecil);
 }
 
 /* Wadah geser: kolom label menempel di kiri, semua baris ikut tergeser bersama */
@@ -722,13 +703,30 @@
 }
 
 .gj-isi {
+  position: relative;
   min-width: calc(var(--gj-label) + 24 * var(--gj-kolom) + var(--gj-sisi));
+}
+
+/* Pita merah muda pada jam yang punya kejadian ekstrem di parameter mana pun, melintasi semua baris */
+.gj-pita {
+  position: absolute;
+  top: 0;
+  bottom: 30px;
+  left: var(--gj-label);
+  right: var(--gj-sisi);
+  display: grid;
+  grid-template-columns: repeat(24, minmax(0, 1fr));
+  pointer-events: none;
+}
+
+.gj-pita .aktif {
+  background: var(--pita-ekstrem);
 }
 
 .gj-baris {
   display: grid;
   grid-template-columns: var(--gj-label) minmax(0, 1fr);
-  border-top: 1px solid var(--garis);
+  border-top: 1px solid var(--grid-grafik);
 }
 
 .gj-baris:first-child {
@@ -740,11 +738,39 @@
   left: 0;
   z-index: 2;
   display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 2px;
+  align-items: center;
+  gap: 8px;
   padding-right: 12px;
   background: var(--permukaan);
+}
+
+.gj-label-ikon {
+  flex-shrink: 0;
+  color: var(--gj-warna, var(--teks-sekunder));
+}
+
+.gj-label-teks {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+/* Warna garis dan area tiap parameter dari palet brand */
+.gj-baris[data-parameter='hujan'] {
+  --gj-warna: var(--garis-hujan);
+}
+
+.gj-baris[data-parameter='suhu'] {
+  --gj-warna: var(--garis-suhu);
+}
+
+.gj-baris[data-parameter='angin'] {
+  --gj-warna: var(--garis-angin);
+}
+
+.gj-baris[data-parameter='jarak-pandang'] {
+  --gj-warna: var(--garis-jarak);
 }
 
 .gj-label-nama {
@@ -776,9 +802,15 @@
   overflow: visible;
 }
 
+.gj-garis .gj-area-isi {
+  fill: var(--gj-warna);
+  fill-opacity: 0.12;
+  stroke: none;
+}
+
 .gj-garis polyline {
   fill: none;
-  stroke: var(--garis-kuat);
+  stroke: var(--gj-warna, var(--garis-kuat));
   stroke-width: 2;
   stroke-linejoin: round;
   vector-effect: non-scaling-stroke;
@@ -817,6 +849,13 @@
   transform: translate(-50%, -50%);
 }
 
+/* Hujan < 1 mm/jam: titik kecil tanpa angka */
+.gj-titik.kecil {
+  width: 6px;
+  height: 6px;
+  border-width: 1px;
+}
+
 /* Jam ekstrem: titik lebih besar dengan cincin */
 .gj-titik.ekstrem {
   width: 14px;
@@ -828,10 +867,12 @@
 .gj-nilai {
   position: absolute;
   z-index: 1;
-  padding: 1px 3px;
-  border-radius: 4px;
-  background: var(--permukaan);
-  transform: translate(-50%, calc(-100% - 6px));
+  /* Halo putih menutup garis batas di belakang angka tanpa membentuk kotak di atas pita */
+  text-shadow:
+    0 0 2px var(--permukaan),
+    0 0 2px var(--permukaan),
+    0 0 3px var(--permukaan);
+  transform: translate(-50%, calc(-100% - 7px));
   font-size: var(--fs-mini);
   line-height: 1;
   white-space: nowrap;
@@ -839,8 +880,13 @@
   font-variant-numeric: tabular-nums;
 }
 
+.gj-nilai.puncak {
+  font-weight: 700;
+  color: var(--navy);
+}
+
 .gj-nilai.ekstrem {
-  transform: translate(-50%, calc(-100% - 9px));
+  transform: translate(-50%, calc(-100% - 10px));
   font-weight: 700;
   color: var(--navy);
 }
@@ -854,6 +900,17 @@
 
 .gj-ikon.ekstrem {
   color: var(--navy);
+}
+
+/* Batas ekstrem di luar rentang data: teks kecil di ujung kanan baris, bukan garis */
+.gj-batas-luar {
+  position: absolute;
+  right: 0;
+  transform: translateY(-50%);
+  font-size: var(--fs-mini);
+  white-space: nowrap;
+  color: var(--teks-sekunder);
+  font-variant-numeric: tabular-nums;
 }
 
 .gj-plot-skeleton {
@@ -888,22 +945,11 @@
 
 @media (max-width: 767px) {
   .gj {
-    --gj-label: 104px;
-  }
-
-  .gj-bandingkan {
-    margin-left: 0;
+    --gj-label: 112px;
   }
 }
 
-/* Grafik */
-.grafik {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  margin: 0;
-}
-
+/* Legenda grafik (dipakai grafik evaluasi model di admin) */
 .grafik-legenda {
   display: flex;
   flex-wrap: wrap;
@@ -931,25 +977,6 @@
 
 .grafik-legenda .garis-ambang {
   border-top: 2px dotted var(--data-4);
-}
-
-.grafik-area {
-  height: 220px;
-}
-
-.grafik-tooltip {
-  padding: 8px 12px;
-  border-radius: 10px;
-  background: var(--putih);
-  box-shadow: var(--shadow-2);
-  font-size: 13px;
-}
-
-.grafik-tooltip-nilai {
-  font-family: var(--font-heading);
-  font-weight: 700;
-  font-size: 15px;
-  color: var(--navy);
 }
 
 /* Ubin ringkasan kejadian */

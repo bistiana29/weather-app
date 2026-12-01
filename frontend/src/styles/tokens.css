@@ -19,6 +19,8 @@
   --grid-grafik: #d7e4ee;
   --skeleton: #dce9f2;
   --teks-nonaktif: #9aa7b6;
+  /* Angka nol yang diredupkan; tetap 4:1 di atas putih (AA teks besar) */
+  --teks-redup: #6f8197;
 
   /* Turunan palet untuk sorotan dan status */
   --langit-pucat: #d6f1f8;
@@ -85,6 +87,13 @@
   /* Gerak halus: lebih lambat dengan ease-out lembut untuk accordion, hover kartu, dan sorotan navbar */
   --durasi-halus: 420ms;
   --easing-halus: cubic-bezier(0.32, 0.72, 0, 1);
+
+  /* Warna garis grafik per jam per parameter (palet brand), dan pita jam ekstrem */
+  --garis-hujan: #005a9c;
+  --garis-suhu: #f9b44c;
+  --garis-angin: #60c1e5;
+  --garis-jarak: #1b365d;
+  --pita-ekstrem: rgba(194, 31, 58, 0.06);
 
   /* Tinggi elemen tetap */
   --tinggi-navbar: 56px;

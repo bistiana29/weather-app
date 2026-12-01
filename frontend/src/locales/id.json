@@ -281,25 +281,6 @@
       "aria": "{{label}}: {{jumlah}} kelurahan. Tampilkan di peta",
       "dari": "dari {{total}} kelurahan"
     },
-    "grafik": {
-      "observasi": "Observasi",
-      "prediksi": "Prediksi",
-      "sumbuY": "Sumbu Y dalam {{satuan}}",
-      "cakupanLengkap": "24 jam observasi dan 24 jam prediksi",
-      "cakupanPrediksi": "24 jam prediksi",
-      "aria": "Grafik {{parameter}}: {{cakupan}}, puncak prediksi {{puncak}}.",
-      "ariaAmbang": "Grafik {{parameter}}: {{cakupan}}, puncak prediksi {{puncak}}, ambang {{ambang}}.",
-      "ambang": {
-        "hujan": "Batas Hujan Sangat Lebat",
-        "suhu": "Batas Suhu Ekstrem",
-        "angin": "Batas Angin Kencang",
-        "jarak-pandang": "Batas Jarak Pandang Ekstrem"
-      },
-      "judulDialog": "Grafik {{jam}} jam · {{kelurahan}} · {{parameter}}"
-    },
-    "panel": {
-      "model": "Model aktif <tebal>{{nama}}</tebal> · versi <tebal>{{versi}}</tebal> · dibuat {{tanggal}} {{jam}} WIB"
-    },
     "parameter": {
       "label": "Parameter",
       "semua": "Semua",
@@ -329,8 +310,6 @@
       "legenda": "Keterangan grafik",
       "legendaBatas": "batas ekstrem",
       "legendaEkstrem": "jam ekstrem",
-      "bandingkan": "Bandingkan dengan observasi 48 jam",
-      "grafikPrediksi": "Lihat grafik prediksi 24 jam",
       "wilayahGeser": "Grafik prakiraan per jam, dapat digeser ke samping",
       "puncak": "puncak",
       "terendah": "terendah",
@@ -341,7 +320,8 @@
         "angin": "Kencang",
         "jarak-pandang": "Ekstrem"
       },
-      "gagal": "Prakiraan per jam gagal dimuat."
+      "gagal": "Prakiraan per jam gagal dimuat.",
+      "batasLuar": "batas {{nilai}}"
     },
     "navbar": {
       "tutupCari": "Tutup pencarian"

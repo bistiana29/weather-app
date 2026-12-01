@@ -281,25 +281,6 @@
       "aria": "{{label}}: {{jumlah}} kelurahan. Show on map",
       "dari": "of {{total}} kelurahan"
     },
-    "grafik": {
-      "observasi": "Observed",
-      "prediksi": "Forecast",
-      "sumbuY": "Y axis in {{satuan}}",
-      "cakupanLengkap": "24 hours observed and 24 hours forecast",
-      "cakupanPrediksi": "24 hours forecast",
-      "aria": "{{parameter}} chart: {{cakupan}}, forecast peak {{puncak}}.",
-      "ariaAmbang": "{{parameter}} chart: {{cakupan}}, forecast peak {{puncak}}, threshold {{ambang}}.",
-      "ambang": {
-        "hujan": "Very Heavy Rain threshold",
-        "suhu": "Extreme Temperature threshold",
-        "angin": "Strong Wind threshold",
-        "jarak-pandang": "Extremely Low Visibility threshold"
-      },
-      "judulDialog": "{{jam}}-hour chart · {{kelurahan}} · {{parameter}}"
-    },
-    "panel": {
-      "model": "Active model <tebal>{{nama}}</tebal> · version <tebal>{{versi}}</tebal> · issued {{tanggal}} {{jam}} WIB"
-    },
     "parameter": {
       "label": "Parameters",
       "semua": "All",
@@ -329,8 +310,6 @@
       "legenda": "Chart key",
       "legendaBatas": "extreme threshold",
       "legendaEkstrem": "extreme hour",
-      "bandingkan": "Compare with 48-hour observations",
-      "grafikPrediksi": "View 24-hour forecast chart",
       "wilayahGeser": "Hourly forecast chart, scrolls sideways",
       "puncak": "peak",
       "terendah": "lowest",
@@ -341,7 +320,8 @@
         "angin": "Strong",
         "jarak-pandang": "Extreme"
       },
-      "gagal": "The hourly forecast could not be loaded."
+      "gagal": "The hourly forecast could not be loaded.",
+      "batasLuar": "threshold {{nilai}}"
     },
     "navbar": {
       "tutupCari": "Close search"
