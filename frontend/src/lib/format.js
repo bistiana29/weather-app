@@ -36,6 +36,11 @@ export function buatFormat(t, bahasa) {
       const kunci = kunciKategori(parameter, label)
       return kunci ? t(`kategori.${kunci}`) : label
     },
+    // Label kategori ringkas untuk ruang sempit; jatuh ke label lengkap bila tidak ada versi pendek
+    kategoriPendek: (parameter, label) => {
+      const kunci = kunciKategori(parameter, label)
+      return kunci ? t(`kategoriPendek.${kunci}`, { defaultValue: t(`kategori.${kunci}`) }) : label
+    },
     rentang: ({ kunci, nilai: isi }) => t(`rentang.${kunci}`, Object.fromEntries(Object.entries(isi).map(([k, v]) => [k, angka(v)]))),
     parameterLabel: (parameter) => t(`parameter.${parameter}.label`),
     parameterJudul: (parameter) => t(`parameter.${parameter}.judul`),
@@ -47,6 +52,14 @@ export function buatFormat(t, bahasa) {
     // Tanggal di tombol kalender: "17 November 2026", atau "17 Nov 2026" jika pendek (EN memakai urutan hari-bulan)
     tanggalTombol: (iso, pendek = false) =>
       new Intl.DateTimeFormat(bahasa === 'en' ? 'en-GB' : kode, { day: 'numeric', month: pendek ? 'short' : 'long', year: 'numeric' }).format(keDate(iso)),
+    // Tanggal dengan nama hari di tombol kalender Peta Risiko: "Rabu, 2 Des 2026", atau "Rab, 2 Des" jika pendek
+    tanggalTombolHari: (iso, pendek = false) =>
+      new Intl.DateTimeFormat(bahasa === 'en' ? 'en-GB' : kode, {
+        weekday: pendek ? 'short' : 'long',
+        day: 'numeric',
+        month: 'short',
+        ...(pendek ? {} : { year: 'numeric' }),
+      }).format(keDate(iso)),
     hariPendek: tanggal({ weekday: 'short' }),
     bulanTahun: (tahun, bulan) => new Intl.DateTimeFormat(kode, { month: 'long', year: 'numeric' }).format(new Date(tahun, bulan, 1)),
     waktuWib: (iso) =>

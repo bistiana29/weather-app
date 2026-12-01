@@ -243,7 +243,6 @@
   },
   "peta": {
     "judul": "Peta Risiko",
-    "prediksiTanggal": "Prediksi {{tanggal}} · 00.00–23.59 WIB",
     "tanggalPrediksi": "Tanggal prediksi",
     "cariLabel": "Cari kelurahan",
     "cariPlaceholder": "Cari kelurahan…",
@@ -269,11 +268,6 @@
       "tutup": "Tutup info kelurahan",
       "lihat": "Lihat prakiraan 24 jam",
       "waktu": "Waktu"
-    },
-    "sheet": {
-      "label": "Panel prakiraan kelurahan",
-      "ciutkan": "Ciutkan panel prakiraan",
-      "perluas": "Perluas panel prakiraan"
     },
     "sorotan": {
       "judul": "Sorotan {{tanggal}}",
@@ -304,9 +298,6 @@
       "judulDialog": "Grafik {{jam}} jam · {{kelurahan}} · {{parameter}}"
     },
     "panel": {
-      "perJam": "Prediksi per jam",
-      "puncakDari": "Puncak {{parameter}}",
-      "minimumDari": "Minimum {{parameter}}",
       "model": "Model aktif <tebal>{{nama}}</tebal> · versi <tebal>{{versi}}</tebal> · dibuat {{tanggal}} {{jam}} WIB"
     },
     "parameter": {
@@ -320,13 +311,47 @@
       "pantauan": "Kelurahan pantauan Anda",
       "tutup": "Tutup pilihan kelurahan",
       "lainnya": "Parameter lain",
-      "grafik": "Lihat grafik {{jam}} jam"
+      "terpilih": "Kelurahan terpilih",
+      "terendah": "Nilai terendah {{tanggal}}",
+      "puncakJam": "Puncak {{jam}} WIB",
+      "terendahJam": "Terendah {{jam}} WIB",
+      "jamEkstrem": "Jam kejadian ekstrem",
+      "tanpaKejadian": "Tidak ada jam kejadian ekstrem.",
+      "ringkas": {
+        "hujan": "Hujan maks",
+        "suhu": "Suhu maks",
+        "angin": "Angin maks",
+        "jarak-pandang": "Jarak pandang min"
+      }
     },
     "jam": {
       "judul": "Prakiraan per jam",
-      "sebelumnya": "Jam sebelumnya",
-      "berikutnya": "Jam berikutnya",
-      "ekstrem": "Kejadian ekstrem"
+      "legenda": "Keterangan grafik",
+      "legendaBatas": "batas ekstrem",
+      "legendaEkstrem": "jam ekstrem",
+      "bandingkan": "Bandingkan dengan observasi 48 jam",
+      "grafikPrediksi": "Lihat grafik prediksi 24 jam",
+      "wilayahGeser": "Grafik prakiraan per jam, dapat digeser ke samping",
+      "puncak": "puncak",
+      "terendah": "terendah",
+      "ringkasBaris": "{{parameter}} per jam dalam {{satuan}}: {{jenis}} {{nilai}} pukul {{jam}}; {{n}} jam melewati batas ekstrem {{batas}}.",
+      "batas": {
+        "hujan": "Ekstrem",
+        "suhu": "Ekstrem",
+        "angin": "Kencang",
+        "jarak-pandang": "Ekstrem"
+      },
+      "gagal": "Prakiraan per jam gagal dimuat."
+    },
+    "navbar": {
+      "tutupCari": "Tutup pencarian"
+    },
+    "strip": {
+      "prediksi": "Prediksi {{tanggal}}",
+      "periode": "{{tanggal}} · 00.00–23.59 WIB",
+      "dataContoh": "Data contoh",
+      "jumlah_one": "{{count}} kelurahan {{label}}",
+      "jumlah_other": "{{count}} kelurahan {{label}}"
     }
   },
   "pesanWa": {
@@ -518,5 +543,14 @@
       "teks": "Ringkasan syarat penggunaan dan kebijakan privasi layanan peringatan dini ini.",
       "disclaimerJudul": "Bukan peringatan resmi BMKG"
     }
+  },
+  "kategoriPendek": {
+    "hujanLebat": "Hujan Lebat",
+    "hujanSangatLebat": "Sangat Lebat",
+    "hujanEkstrem": "Hujan Ekstrem",
+    "tidakEkstrem": "Tidak Ekstrem",
+    "suhuEkstrem": "Suhu Ekstrem",
+    "anginKencang": "Angin Kencang",
+    "jarakPandangEkstrem": "Jarak Pandang Ekstrem"
   }
 }
