@@ -148,7 +148,7 @@ main:focus:not(:focus-visible) {
 html {
   scroll-behavior: smooth;
   /* Elemen yang difokus atau dituju tautan tidak berhenti di bawah navbar yang menempel */
-  scroll-padding-top: 80px;
+  scroll-padding-top: calc(var(--tinggi-navbar) + 12px);
 }
 
 /* Kurangi gerak: geser, putar, dan shimmer dihentikan; perubahan warna dan pudar tetap ada */

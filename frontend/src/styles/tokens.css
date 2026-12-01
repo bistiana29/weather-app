@@ -87,7 +87,7 @@
   --easing-halus: cubic-bezier(0.32, 0.72, 0, 1);
 
   /* Tinggi elemen tetap */
-  --tinggi-navbar: 68px;
+  --tinggi-navbar: 56px;
   --tinggi-nav-bawah: 64px;
 }
 

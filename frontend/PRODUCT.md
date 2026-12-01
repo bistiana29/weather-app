@@ -38,7 +38,7 @@ Resolusi per kelurahan dan per parameter dengan kategori ambang Tabel 2.1 (menga
 - Route, kontrak API/mock, alur autentikasi, dan perilaku mode mock tidak diubah oleh pekerjaan desain.
 
 ## Brand Commitments
-- **Nama produk tetap:** "Pemetaan Cuaca Ekstrem Surabaya" (bentuk panjang "Pemetaan Cuaca Ekstrem Kota Surabaya").
+- **Nama produk tetap:** "Pemetaan Cuaca Ekstrem Surabaya" (bentuk panjang "Sistem Pemetaan Cuaca Ekstrem Kota Surabaya").
 - **Bahasa:** Bahasa Indonesia baku dengan sapaan "Anda".
 - **Logo:** belum ada. Logo final akan disediakan nanti; sementara memakai ikon dari lucide.
 - **Disclaimer wajib di area publik:** "Hasil prediksi model, bukan peringatan resmi BMKG."

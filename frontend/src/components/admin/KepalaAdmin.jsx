@@ -1,6 +1,5 @@
 import { useIsFetching, useQueryClient } from '@tanstack/react-query'
 import { RotateCw } from 'lucide-react'
-import BantuanMock from '../BantuanMock'
 import JudulHalaman from '../JudulHalaman'
 import PageHeader from '../layout/PageHeader'
 import Button from '../ui/Button'
@@ -19,7 +18,6 @@ export default function KepalaAdmin({ judul, deskripsi, aksi }) {
         subjudul={
           <>
             {deskripsi && <span>{deskripsi}</span>}
-            <BantuanMock jenis="lencana" />
           </>
         }
       >

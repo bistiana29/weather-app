@@ -4,9 +4,8 @@
     "metaDeskripsi": "Peta risiko cuaca ekstrem per kelurahan di Kota Surabaya dari hasil prediksi model, dengan peringatan WhatsApp H-1. Bukan peringatan resmi BMKG.",
     "lewatiKonten": "Lewati ke konten",
     "disclaimer": "Hasil prediksi model, bukan peringatan resmi BMKG.",
-    "hakCipta": "© 2026 Pemetaan Cuaca Ekstrem Kota Surabaya",
+    "hakCipta": "© 2026 Warta Risiko Cuaca Ekstrem Surabaya",
     "periodeWib": "{{mulai}}–{{selesai}} WIB",
-    "dataContoh": "Data contoh",
     "batal": "Batal",
     "simpan": "Simpan",
     "memproses": "Memproses…",
@@ -31,13 +30,7 @@
       "panelAdmin": "Panel Admin",
       "admin": "Admin",
       "pengaturan": "Pengaturan",
-      "keluar": "Keluar",
-      "bagianBeranda": "Bagian beranda",
-      "tentang": "Tentang",
-      "caraKerja": "Cara Kerja",
-      "parameter": "Parameter",
-      "peringatan": "Peringatan WA",
-      "faq": "FAQ"
+      "keluar": "Keluar"
     },
     "sidebar": {
       "lebarkan": "Lebarkan sidebar",
@@ -403,22 +396,9 @@
   },
   "landing": {
     "hero": {
-      "judul": "Sistem Pemetaan Cuaca Ekstrem <aksen>Kota Surabaya</aksen>",
-      "deskripsi": "Pantau potensi cuaca ekstrem sebelum terjadi. Dapatkan peringatan langsung melalui WhatsApp untuk pengambilan keputusan yang cepat dan tepat sebelum cuaca ekstrem terjadi.",
       "cariLabel": "Cari kelurahan Anda",
       "cariPlaceholder": "Cari kelurahan Anda, mis. Ketintang",
-      "bukaPeta": "Buka peta risiko",
-      "lihatDetail": "Lihat detail prakiraan",
-      "tutupPopup": "Tutup contoh pop-up"
-    },
-    "peta": {
-      "judul": "Curah hujan esok hari · {{tanggal}}",
-      "alt": "Peta kategori curah hujan per kelurahan untuk {{tanggal}}",
-      "legenda": "Legenda curah hujan ({{satuan}})"
-    },
-    "ringkasan": {
-      "label": "Ringkasan esok hari",
-      "tanggal": "Esok hari, {{tanggal}} · jumlah kelurahan:"
+      "bukaPeta": "Buka peta risiko"
     },
     "tentang": {
       "judul": "Tentang sistem ini",
@@ -512,6 +492,31 @@
         "tanya": "Data pribadi saya dipakai untuk apa?",
         "jawab": "Nama, email, dan nomor WhatsApp hanya dipakai untuk akun dan pengiriman peringatan dini. Data akun dihapus permanen jika Anda menghapus akun."
       }
+    }
+  },
+  "landingBaru": {
+    "merekLabel": "WARTA, Warta Risiko Cuaca Ekstrem Surabaya",
+    "nav": {
+      "about": "Tentang",
+      "cara": "Cara Kerja",
+      "parameter": "Parameter",
+      "faq": "FAQ",
+      "tnc": "Ketentuan",
+      "peta": "Buka peta",
+      "bukaMenu": "Buka menu",
+      "tutupMenu": "Tutup menu"
+    },
+    "hero": {
+      "judul": "Sistem Pemetaan Risiko Cuaca Ekstrem Kota Surabaya",
+      "ctaCara": "Lihat cara kerja",
+      "gulir": "Gulir untuk informasi lengkap",
+      "periode": "Prakiraan <tebal>esok hari, {{tanggal}}</tebal> · jumlah kelurahan berisiko",
+      "dariTotal": "/ {{total}} kel."
+    },
+    "tnc": {
+      "judul": "Syarat & Ketentuan",
+      "teks": "Ringkasan syarat penggunaan dan kebijakan privasi layanan peringatan dini ini.",
+      "disclaimerJudul": "Bukan peringatan resmi BMKG"
     }
   }
 }

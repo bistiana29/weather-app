@@ -3,7 +3,6 @@ import { BellOff, MapPinned, MessageSquareText } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { getRisiko } from '../../api/publik'
 import { susunPesan } from '../../lib/pesanWa'
-import BantuanMock from '../BantuanMock'
 import PesanWA, { PesanWASkeleton } from '../PesanWA'
 import '../../styles/components/pengaturan.css'
 
@@ -21,7 +20,6 @@ export default function SimulasiPesan({ memuatPengaturan, aktif, pantauan, indek
           <MessageSquareText size={20} aria-hidden="true" />
           {t('pengaturan.simulasi.judul')}
         </h2>
-        <BantuanMock jenis="lencana" />
       </div>
       <p className="teks-sekunder simulasi-catatan">{t('pengaturan.simulasi.catatan')}</p>
       {i18n.language !== 'id' && <p className="teks-sekunder simulasi-catatan">{t('landing.wa.catatanBahasa')}</p>}

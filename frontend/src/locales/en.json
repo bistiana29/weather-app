@@ -4,9 +4,8 @@
     "metaDeskripsi": "Extreme weather risk map for every kelurahan (urban village) in Surabaya, based on model predictions, with day-ahead WhatsApp alerts. Not an official BMKG warning.",
     "lewatiKonten": "Skip to content",
     "disclaimer": "Model prediction, not an official BMKG warning.",
-    "hakCipta": "© 2026 Pemetaan Cuaca Ekstrem Kota Surabaya",
+    "hakCipta": "© 2026 Warta Risiko Cuaca Ekstrem Surabaya",
     "periodeWib": "{{mulai}}–{{selesai}} WIB",
-    "dataContoh": "Sample data",
     "batal": "Cancel",
     "simpan": "Save",
     "memproses": "Processing…",
@@ -31,13 +30,7 @@
       "panelAdmin": "Admin Panel",
       "admin": "Admin",
       "pengaturan": "Settings",
-      "keluar": "Log out",
-      "bagianBeranda": "Home page sections",
-      "tentang": "About",
-      "caraKerja": "How It Works",
-      "parameter": "Parameters",
-      "peringatan": "WhatsApp Alerts",
-      "faq": "FAQ"
+      "keluar": "Log out"
     },
     "sidebar": {
       "lebarkan": "Expand sidebar",
@@ -403,22 +396,9 @@
   },
   "landing": {
     "hero": {
-      "judul": "Extreme Weather Mapping System for <aksen>Surabaya City</aksen>",
-      "deskripsi": "Monitor potential extreme weather before it happens. Get alerts directly on WhatsApp so you can decide quickly and confidently before extreme weather strikes.",
       "cariLabel": "Find your kelurahan",
       "cariPlaceholder": "Find your kelurahan, e.g. Ketintang",
-      "bukaPeta": "Open risk map",
-      "lihatDetail": "View forecast details",
-      "tutupPopup": "Close sample pop-up"
-    },
-    "peta": {
-      "judul": "Tomorrow's rainfall · {{tanggal}}",
-      "alt": "Rainfall category map by kelurahan for {{tanggal}}",
-      "legenda": "Rainfall legend ({{satuan}})"
-    },
-    "ringkasan": {
-      "label": "Tomorrow's summary",
-      "tanggal": "Tomorrow, {{tanggal}} · number of kelurahan:"
+      "bukaPeta": "Open risk map"
     },
     "tentang": {
       "judul": "About this system",
@@ -512,6 +492,31 @@
         "tanya": "What is my personal data used for?",
         "jawab": "Your name, email, and WhatsApp number are used only for your account and for sending early warnings. Account data is permanently deleted when you delete your account."
       }
+    }
+  },
+  "landingBaru": {
+    "merekLabel": "WARTA, Surabaya Extreme Weather Risk Bulletin",
+    "nav": {
+      "about": "About",
+      "cara": "How It Works",
+      "parameter": "Parameter",
+      "faq": "FAQ",
+      "tnc": "TnC",
+      "peta": "Open map",
+      "bukaMenu": "Open menu",
+      "tutupMenu": "Close menu"
+    },
+    "hero": {
+      "judul": "Extreme Weather Risk Mapping System for Surabaya",
+      "ctaCara": "See how it works",
+      "gulir": "Scroll for full details",
+      "periode": "Forecast for <tebal>tomorrow, {{tanggal}}</tebal> · kelurahan at risk",
+      "dariTotal": "/ {{total}} kel."
+    },
+    "tnc": {
+      "judul": "Terms & Conditions",
+      "teks": "A summary of the terms of use and privacy policy for this early warning service.",
+      "disclaimerJudul": "Not an official BMKG warning"
     }
   }
 }

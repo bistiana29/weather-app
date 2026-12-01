@@ -3,11 +3,6 @@
   flex-direction: column;
 }
 
-.badge-mock {
-  font-size: var(--fs-mini);
-  padding: 2px 10px;
-}
-
 .peta-cari {
   width: 320px;
 }

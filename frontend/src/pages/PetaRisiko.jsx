@@ -5,7 +5,6 @@ import { useTranslation } from 'react-i18next'
 import { useSearchParams } from 'react-router'
 import { getPengaturan } from '../api/pengguna'
 import { getKelurahanGeojson, getPrakiraan, getRisiko } from '../api/publik'
-import BantuanMock from '../components/BantuanMock'
 import JudulHalaman from '../components/JudulHalaman'
 import PageHeader from '../components/layout/PageHeader'
 import BottomSheet from '../components/peta/BottomSheet'
@@ -166,7 +165,6 @@ export default function PetaRisiko() {
         subjudul={
           <>
             <span>{t('peta.prediksiTanggal', { tanggal: f.tanggalPanjang(tgl) })}</span>
-            <BantuanMock jenis="lencana" className="badge-mock" />
           </>
         }
       >

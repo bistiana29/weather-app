@@ -4,7 +4,8 @@ import { useTranslation } from 'react-i18next'
 import { Tooltip } from 'radix-ui'
 import { createBrowserRouter, Navigate, Outlet, RouterProvider, useLocation, useParams } from 'react-router'
 import AdminLayout from './components/layout/AdminLayout'
-import NavbarPublik from './components/layout/NavbarPublik'
+import FooterSitus from './components/layout/FooterSitus'
+import HeaderSitus from './components/layout/HeaderSitus'
 import PublicLayout from './components/layout/PublicLayout'
 import UserLayout from './components/layout/UserLayout'
 import ProtectedRoute from './components/ProtectedRoute'
@@ -37,7 +38,7 @@ function AlihkanPetaLama() {
   return <Navigate to={`/risk-map?${query.toString()}`} replace />
 }
 
-// Wadah halaman autentikasi dengan navbar yang sama seperti area publik; login admin tetap terpisah
+// Wadah halaman autentikasi dengan header dan footer situs yang sama seperti area publik; login admin tetap terpisah
 function HalamanMandiri() {
   const { t } = useTranslation()
   const { pathname } = useLocation()
@@ -45,15 +46,18 @@ function HalamanMandiri() {
   return (
     <div className="halaman-mandiri">
       <a href="#konten" className="lewati">{t('umum.lewatiKonten')}</a>
-      {!admin && <NavbarPublik />}
+      {!admin && <HeaderSitus />}
       <main id="konten" tabIndex={-1} className="halaman-mandiri-isi">
         <Outlet />
       </main>
+      {!admin && <FooterSitus />}
     </div>
   )
 }
 
 const router = createBrowserRouter([
+  // Alamat varian lama diarahkan ke beranda
+  { path: 'landing-v2', element: <Navigate to="/" replace /> },
   {
     element: <PublicLayout />,
     hydrateFallbackElement: <div className="halaman-mandiri" aria-busy="true" />,
