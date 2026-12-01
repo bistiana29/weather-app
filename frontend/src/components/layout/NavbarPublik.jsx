@@ -7,7 +7,7 @@ import { tautanNavigasi } from '../../lib/navigasi'
 import Button from '../ui/Button'
 import PemilihBahasa from '../ui/PemilihBahasa'
 import Logo from './Logo'
-import NavbarPulau from './NavbarPulau'
+import NavbarAtas from './NavbarAtas'
 
 // Pegas sorotan aktif: tidak terlalu kaku, redaman cukup agar tidak memantul
 const PEGAS_SOROT = { type: 'spring', stiffness: 260, damping: 32, mass: 0.9 }
@@ -65,8 +65,7 @@ export default function NavbarPublik() {
   }
 
   return (
-    <NavbarPulau
-      kunciUkur={`${pengguna?.role ?? 'tamu'}|${beranda}`}
+    <NavbarAtas
       kiri={<Logo />}
       tengah={
         beranda && (

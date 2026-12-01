@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { NavLink } from 'react-router'
 import { LEBAR_MAX, LEBAR_MIN } from '../../lib/sidebar'
 import Tooltip from '../ui/Tooltip'
-import NavbarPulau from './NavbarPulau'
+import NavbarAtas from './NavbarAtas'
 import '../../styles/components/layout.css'
 
 const LEBAR_RAIL = 72
@@ -66,13 +66,12 @@ export default function Sidebar({ status, items, itemsBawah = [], kepala, judulM
     ubahLebar((l) => l + arah * LANGKAH_KEYBOARD)
   }
 
-  // Mobile: bilah atas berpola pulau (sama dengan area publik) dan navigasi bawah
+  // Mobile: bilah atas yang sama dengan area publik (garis progres gulir) dan navigasi bawah
   if (mobile) {
     return (
       <>
-        <NavbarPulau
+        <NavbarAtas
           className={`navbar-aplikasi nada-${nada}`}
-          kunciUkur={nada}
           kiri={judulMobile}
           kanan={
           <div className="sidebar-mobile-aksi">

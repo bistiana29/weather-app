@@ -37,7 +37,7 @@ function AlihkanPetaLama() {
   return <Navigate to={`/risk-map?${query.toString()}`} replace />
 }
 
-// Wadah halaman autentikasi dengan navbar pulau yang sama seperti area publik; login admin tetap terpisah
+// Wadah halaman autentikasi dengan navbar yang sama seperti area publik; login admin tetap terpisah
 function HalamanMandiri() {
   const { t } = useTranslation()
   const { pathname } = useLocation()

@@ -105,7 +105,6 @@ main:focus:not(:focus-visible) {
 }
 
 /* Permukaan navy memakai cincin langit agar tetap 3:1 terhadap latarnya */
-.navbar.pulau,
 .nada-gelap,
 .kartu-sorotan,
 .cara-kerja,
@@ -148,7 +147,7 @@ main:focus:not(:focus-visible) {
 /* Tautan antar-section bergulir halus; target tidak tertutup navbar */
 html {
   scroll-behavior: smooth;
-  /* Elemen yang difokus atau dituju tautan tidak berhenti di bawah navbar pulau */
+  /* Elemen yang difokus atau dituju tautan tidak berhenti di bawah navbar yang menempel */
   scroll-padding-top: 80px;
 }
 
