@@ -74,6 +74,10 @@
   --jarak-bento: 20px;
   --target-sentuh: 44px;
 
+  /* Kontainer utama dan gutter horizontal (seragam di beranda, peta risiko, dan pengaturan) */
+  --lebar-kontainer: 1280px;
+  --gutter-halaman: 80px;
+
   /* Cincin fokus: biru di permukaan terang (6,5:1), langit di permukaan navy (lihat global.css) */
   --cincin: var(--biru);
 
@@ -111,8 +115,15 @@
   --tinggi-nav-bawah: 64px;
 }
 
+@media (max-width: 1023px) {
+  :root {
+    --gutter-halaman: 48px;
+  }
+}
+
 @media (max-width: 767px) {
   :root {
+    --gutter-halaman: 16px;
     --fs-judul: 1.5rem;
     --fs-judul-kartu: 1.0625rem;
   }

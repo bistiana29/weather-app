@@ -170,10 +170,9 @@
 
 .layout-publik-main {
   flex: 1;
-  width: 100%;
-  max-width: 1440px;
-  margin: 0 auto;
-  padding: 28px 32px 32px;
+  width: min(100% - 2 * var(--gutter-halaman), var(--lebar-kontainer));
+  margin-inline: auto;
+  padding: 28px 0 32px;
 }
 
 /* Navigasi bawah (mobile) */
@@ -187,7 +186,7 @@
   }
 
   .layout-publik-main {
-    padding: 16px 16px 24px;
+    padding: 16px 0 24px;
   }
 
   .layout-publik .lb-tnc {
@@ -706,8 +705,8 @@
 
 /* Layout akun pengguna tanpa sidebar: navbar atas penuh dan wadah konten terpusat */
 .layout-pengguna {
-  --lebar-pengguna: 1280px;
-  --pad-pengguna-x: 80px;
+  --lebar-pengguna: var(--lebar-kontainer);
+  --pad-pengguna-x: var(--gutter-halaman);
   min-height: 100vh;
   display: flex;
   flex-direction: column;
@@ -801,10 +800,6 @@
 }
 
 @media (max-width: 1023px) {
-  .layout-pengguna {
-    --pad-pengguna-x: 48px;
-  }
-
   .layout-pengguna-main {
     padding: 28px 0 48px;
   }
@@ -831,10 +826,6 @@
 }
 
 @media (max-width: 767px) {
-  .layout-pengguna {
-    --pad-pengguna-x: 16px;
-  }
-
   .layout-pengguna-main {
     padding: 20px 0 36px;
   }

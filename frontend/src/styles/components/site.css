@@ -1,23 +1,19 @@
-/* Header dan footer situs, dipakai beranda, Peta Risiko, 404, dan halaman autentikasi (footer lengkap dengan ketentuan hanya di beranda).
-   Di beranda isinya sejajar wadah 1280 px; di halaman lain sejajar isi halaman (maks. 1440 px, tepi 32 px). */
+/* Header dan footer situs, dipakai beranda, Peta Risiko, 404, dan halaman autentikasi (footer lengkap dengan ketentuan hanya di beranda). */
 .layout-publik,
 .halaman-mandiri {
-  --gut-situs: 32px;
-  --lebar-situs: 1376px;
+  --gut-situs: var(--gutter-halaman);
+  --lebar-situs: var(--lebar-kontainer);
   --padt-situs: 96px;
   --fs-h2-situs: clamp(1.875rem, 1.2rem + 1.8vw, 2.75rem);
   --fs-h3-situs: 1.25rem;
 }
 
 .layout-publik[data-beranda] {
-  --gut-situs: 80px;
-  --lebar-situs: 1280px;
   --padt-situs: 88px;
 }
 
 @media (max-width: 1023px) {
   .layout-publik[data-beranda] {
-    --gut-situs: 48px;
     --padt-situs: 80px;
   }
 }
@@ -26,7 +22,6 @@
   .layout-publik,
   .halaman-mandiri,
   .layout-publik[data-beranda] {
-    --gut-situs: 16px;
     --padt-situs: 64px;
     --fs-h3-situs: 1.125rem;
   }
@@ -273,7 +268,7 @@
   gap: 8px;
   flex: 1;
   min-width: 0;
-  margin-left: 12px;
+  margin-left: 4px;
 }
 
 .peta-navbar-cari {
@@ -335,7 +330,7 @@
 }
 
 /* Tablet: kontrol turun ke baris kedua bila tidak muat satu baris */
-@media (min-width: 768px) and (max-width: 1199px) {
+@media (min-width: 768px) and (max-width: 1259px) {
   .peta-navbar {
     height: auto;
     min-height: var(--tinggi-navbar);

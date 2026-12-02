@@ -1,6 +1,6 @@
 /* Beranda: hero foto parallax dan ritme section; semua judul Montserrat Bold agar senada dengan wordmark */
 .landing-baru {
-  --gut: 80px;
+  --gut: var(--gutter-halaman);
   --padt: 88px;
   --padb: 72px;
   --fs-h1-landing: clamp(2.5rem, 1.4rem + 3.2vw, 4rem);
@@ -10,14 +10,12 @@
 
 @media (max-width: 1023px) {
   .landing-baru {
-    --gut: 48px;
     --padt: 80px;
   }
 }
 
 @media (max-width: 639px) {
   .landing-baru {
-    --gut: 16px;
     --padt: 64px;
     --padb: 48px;
     --fs-h3-landing: 1.125rem;
@@ -97,7 +95,7 @@
 /* Pudar bawah: hanya 22% terbawah tinggi hero (mulai sekitar 78%), mencapai --latar penuh sekitar 97%; kurva smootherstep tanpa pita */
 .lb-hero {
   /* Tepi kiri wadah tempat kolom konten 720 px dimulai */
-  --lb-kiri: max(var(--gut), (100vw - 1280px) / 2);
+  --lb-kiri: max(var(--gut), (100vw - var(--lebar-kontainer)) / 2);
   --lb-pudar: calc(min(100svh - var(--tinggi-navbar), 720px) * 0.22);
 }
 
@@ -391,7 +389,7 @@
 }
 
 .landing .wrap {
-  width: min(100% - 2 * var(--gut), 1280px);
+  width: min(100% - 2 * var(--gut), var(--lebar-kontainer));
   margin-inline: auto;
 }
 
