@@ -662,22 +662,21 @@
   border-top: 2px dashed var(--data-4);
 }
 
-.gj-legenda-jam {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 20px;
-  height: 18px;
-  border-radius: 4px;
-  background: var(--pita-ekstrem);
-}
-
 .gj-legenda-titik {
   width: 10px;
   height: 10px;
+  border: 1.5px solid var(--permukaan);
   border-radius: 50%;
   background: var(--data-4);
-  box-shadow: 0 0 0 2px var(--permukaan), 0 0 0 3.5px var(--data-4);
+  box-shadow: 0 0 0 4px var(--cincin-berisiko);
+}
+
+.gj-legenda-rentang {
+  width: 20px;
+  height: 14px;
+  border-radius: 4px;
+  background: var(--pita-ekstrem);
+  outline: 1px solid var(--cincin-berisiko);
 }
 
 /* Wadah geser: kolom label menempel di kiri, semua baris ikut tergeser bersama */
@@ -707,26 +706,54 @@
   min-width: calc(var(--gj-label) + 24 * var(--gj-kolom) + var(--gj-sisi));
 }
 
-/* Pita merah muda pada jam yang punya kejadian ekstrem di parameter mana pun, melintasi semua baris */
-.gj-pita {
+/* Garis bantu jam yang disorot: tipis, netral, melintasi semua baris di belakang titik */
+.gj-bantu {
   position: absolute;
+  top: 0;
+  bottom: 30px;
+  left: var(--gj-label);
+  right: var(--gj-sisi);
+  pointer-events: none;
+}
+
+.gj-bantu span {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-left: 1px solid var(--garis-kuat);
+}
+
+/* Lapisan tak terlihat penangkap kursor atau ketukan per jam di atas semua baris */
+.gj-sentuh {
+  position: absolute;
+  z-index: 1;
   top: 0;
   bottom: 30px;
   left: var(--gj-label);
   right: var(--gj-sisi);
   display: grid;
   grid-template-columns: repeat(24, minmax(0, 1fr));
-  pointer-events: none;
 }
 
-.gj-pita .aktif {
+/* Pita per baris: latar merah muda tipis hanya di rentang jam berisiko parameter itu */
+.gj-pita-baris span {
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  border-radius: 6px;
   background: var(--pita-ekstrem);
 }
 
+/* Jarak antarbaris 10 px atas-bawah; garis pemisah tipis dan terang */
 .gj-baris {
   display: grid;
   grid-template-columns: var(--gj-label) minmax(0, 1fr);
+  padding-block: 10px;
   border-top: 1px solid var(--grid-grafik);
+}
+
+.gj-sumbu {
+  padding-block: 0;
 }
 
 .gj-baris:first-child {
@@ -838,35 +865,30 @@
   color: var(--data-4);
 }
 
-/* Titik per jam: warna kategori Tabel 2.1, tepi tipis agar warna terang tetap terlihat */
+/* Titik per jam: ukuran seragam, terisi, tepi putih tipis; warna garis parameter atau kategori hujan Tabel 2.1 */
 .gj-titik {
   position: absolute;
-  z-index: 1;
   width: 10px;
   height: 10px;
-  border: 1.5px solid rgba(20, 32, 46, 0.45);
+  border: 1.5px solid var(--permukaan);
   border-radius: 50%;
+  background: var(--gj-warna);
+  box-shadow: 0 0 0 0.5px rgba(20, 32, 46, 0.25);
   transform: translate(-50%, -50%);
 }
 
-/* Hujan < 1 mm/jam: titik kecil tanpa angka */
+/* Hujan < 1 mm/jam: abu muda tanpa angka, ukuran tetap sama */
 .gj-titik.kecil {
-  width: 6px;
-  height: 6px;
-  border-width: 1px;
+  background: var(--garis);
 }
 
-/* Jam ekstrem: titik lebih besar dengan cincin */
-.gj-titik.ekstrem {
-  width: 14px;
-  height: 14px;
-  border-color: var(--permukaan);
-  box-shadow: 0 0 0 2px var(--cincin-titik);
+/* Jam berisiko: ukuran sama, ditandai cincin merah muda */
+.gj-titik.berisiko {
+  box-shadow: 0 0 0 4px var(--cincin-berisiko);
 }
 
 .gj-nilai {
   position: absolute;
-  z-index: 1;
   /* Halo putih menutup garis batas di belakang angka tanpa membentuk kotak di atas pita */
   text-shadow:
     0 0 2px var(--permukaan),
@@ -885,8 +907,15 @@
   color: var(--navy);
 }
 
-.gj-nilai.ekstrem {
+.gj-nilai.berisiko {
   transform: translate(-50%, calc(-100% - 10px));
+  font-weight: 600;
+  color: var(--navy);
+}
+
+/* Nilai di jam yang disorot garis bantu ditebalkan di semua baris */
+.gj-nilai.aktif,
+.gj-sumbu-jam .aktif {
   font-weight: 700;
   color: var(--navy);
 }
@@ -898,7 +927,7 @@
   color: var(--teks-sekunder);
 }
 
-.gj-ikon.ekstrem {
+.gj-ikon.berisiko {
   color: var(--navy);
 }
 
@@ -911,10 +940,6 @@
   white-space: nowrap;
   color: var(--teks-sekunder);
   font-variant-numeric: tabular-nums;
-}
-
-.gj-plot-skeleton {
-  top: 24px;
 }
 
 /* Sumbu jam bersama di bawah semua baris */
