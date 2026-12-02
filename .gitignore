@@ -36,6 +36,7 @@ modeling/data/
 modeling/notebooks/
 modeling/output/
 frontend/docs/
+frontend/PRODUCT.md
 
 # settings
 .DS_Store
@@ -50,3 +51,5 @@ frontend/docs/
 # agents
 .claude/
 .agents/
+.impeccable/
+.taste-skill/
