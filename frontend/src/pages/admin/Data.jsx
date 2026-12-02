@@ -113,8 +113,12 @@ function kelengkapan24Jam(barisPerJam = []) {
   const total = barisPerJam.length
   const kurang = barisPerJam.filter((b) => b.baris < BARIS_LENGKAP)
   const lengkap = total - kurang.length
-  if (!kurang.length) return { status: 'berhasil', teks: `${lengkap}/${total} jam lengkap` }
-  return { status: 'peringatan', teks: `${lengkap}/${total} jam lengkap · kurang di ${kurang.map((b) => b.jam).join(', ')}` }
+  if (!kurang.length) return { status: 'berhasil', teks: `${lengkap}/${total} jam lengkap`, detail: null }
+  return {
+    status: 'peringatan',
+    teks: `${lengkap}/${total} jam lengkap`,
+    detail: `Kurang: ${kurang.map((b) => b.jam).join(', ')}`,
+  }
 }
 
 // Kartu status pengambilan per jam satu sumber
@@ -122,17 +126,22 @@ function KartuSumber({ kode, data, memuat }) {
   const bermasalah = data && data.status !== 'berhasil'
   const kelengkapan = data ? kelengkapan24Jam(data.baris_per_jam) : null
   return (
-    <motion.section variants={VARIAN_KARTU} className="span-kecil" aria-label={LABEL_SUMBER[kode]}>
+    <motion.section variants={VARIAN_KARTU} className="sumber-item" aria-label={LABEL_SUMBER[kode]}>
       <Card className={`admin-kartu kartu-sumber ${bermasalah ? 'bermasalah' : ''}`}>
         <div className="kartu-sumber-kepala">
           <h3>{LABEL_SUMBER[kode]}</h3>
-          {memuat ? <Skeleton width={88} height={24} radius={999} /> : <BadgeStatus status={data.status} />}
+          {memuat ? <Skeleton width={80} height={22} radius={999} /> : <BadgeStatus status={data.status} />}
         </div>
         {memuat ? (
           <>
-            <Skeleton width="85%" height={14} />
-            <Skeleton width="70%" height={14} />
-            <Skeleton height={44} radius={10} />
+            <div className="kartu-sumber-waktu" aria-hidden="true">
+              <Skeleton width="100%" height={14} />
+              <Skeleton width="90%" height={14} />
+            </div>
+            <div className="kartu-sumber-bawah" aria-hidden="true">
+              <Skeleton width="100%" height={20} radius={6} />
+              <Skeleton width="78%" height={16} radius={6} />
+            </div>
           </>
         ) : (
           <>
@@ -165,6 +174,7 @@ function KartuSumber({ kode, data, memuat }) {
               <div className="kartu-sumber-kelengkapan">
                 <span className="kartu-sumber-label">Kelengkapan 24 jam</span>
                 <TeksStatus status={kelengkapan.status} label={kelengkapan.teks} className="kartu-sumber-status" />
+                {kelengkapan.detail && <span className="kartu-sumber-detail">{kelengkapan.detail}</span>}
               </div>
             </div>
           </>
@@ -200,9 +210,11 @@ export default function Data() {
       />
 
       <motion.div className="admin-grid" variants={VARIAN_GRID} initial="awal" animate="tampil">
-        {SUMBER_PER_JAM.map((kode) => (
-          <KartuSumber key={kode} kode={kode} memuat={sumberQ.isPending} data={sumberQ.data?.find((d) => d.sumber === kode)} />
-        ))}
+        <div className="span-penuh sumber-baris" role="region" aria-label="Status pengambilan sumber data">
+          {SUMBER_PER_JAM.map((kode) => (
+            <KartuSumber key={kode} kode={kode} memuat={sumberQ.isPending} data={sumberQ.data?.find((d) => d.sumber === kode)} />
+          ))}
+        </div>
 
         <Bagian
           ikon={Table2}
