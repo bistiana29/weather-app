@@ -1,8 +1,9 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { KeyRound, MapPin, Trash2, UserRound, X } from 'lucide-react'
+import { ArrowRight, KeyRound, MapPin, Trash2, UserRound, X } from 'lucide-react'
 import { AnimatePresence, motion } from 'motion/react'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router'
 import { getPengaturan, MAKS_KELURAHAN_PANTAUAN, simpanPengaturan } from '../api/pengguna'
 import { getKelurahanGeojson } from '../api/publik'
 import { DialogHapusAkun, DialogUbahPassword, SimulasiPesan } from '../components/settings/SettingsDialogs'
@@ -12,13 +13,13 @@ import Pesan from '../components/ui/Alert'
 import SearchInput from '../components/ui/SearchInput'
 import Skeleton from '../components/ui/Skeleton'
 import Switch from '../components/ui/Switch'
+import { urlPeta } from '../lib/kategori'
 import { VARIAN_GRID, VARIAN_KARTU } from '../lib/theme'
 import { useAuth } from '../lib/auth'
 import { teksGalat } from '../api/client'
 import { hariIniWib, tambahHari } from '../lib/tanggal'
 import '../styles/pages/Settings.css'
 import JudulHalaman from '../components/PageTitle'
-import PageHeader from '../components/layout/PageHeader'
 
 const samaUrutan = (a, b) => a.length === b.length && a.every((v, i) => v === b[i])
 
@@ -104,7 +105,6 @@ export default function Pengaturan() {
   return (
     <div className="pengaturan">
       <JudulHalaman judul={t('umum.nav.pengaturan')} />
-      <PageHeader judul={t('pengaturan.judul')} subjudul={t('pengaturan.subjudul')} />
 
       {pengaturanQuery.isError && (
         <Pesan nada="galat">
@@ -249,6 +249,9 @@ export default function Pengaturan() {
               indeksKelurahan={indeksKelurahan}
               tgl={besok}
             />
+            <Button as={Link} to={urlPeta({ date: besok })} variant="sekunder" ikonKanan={ArrowRight} className="simulasi-peta">
+              {t('umum.tidakDitemukan.tombol')}
+            </Button>
           </Card>
         </motion.aside>
       </motion.div>
