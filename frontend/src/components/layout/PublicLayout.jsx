@@ -6,6 +6,7 @@ import { useAuth } from '../../lib/auth'
 import KartuPeringatanWA from '../KartuPeringatanWA'
 import { tautanNavigasi } from '../../lib/navigasi'
 import FooterSitus from './FooterSitus'
+import HeaderPeta from './HeaderPeta'
 import HeaderSitus from './HeaderSitus'
 import '../../styles/components/layout.css'
 
@@ -26,7 +27,7 @@ export default function PublicLayout() {
   return (
     <div className="layout-publik" data-beranda={lokasi.pathname === '/' ? '' : undefined}>
       <a href="#konten" className="lewati">{t('umum.lewatiKonten')}</a>
-      <HeaderSitus />
+      {segmen === 'risk-map' ? <HeaderPeta /> : <HeaderSitus />}
 
       <motion.main
         key={segmen}

@@ -35,7 +35,7 @@ export default function RingkasanKejadian({ ringkasan, memuat, totalKelurahan, p
               {memuat ? (
                 <Skeleton width={56} height={40} radius={10} />
               ) : (
-                <span className="angka-utama ubin-angka">{jumlah}</span>
+                <span className={`angka-utama ubin-angka ${jumlah === 0 ? 'nol' : ''}`}>{jumlah}</span>
               )}
               <span className="teks-sekunder ubin-satuan">{t('peta.kelSingkat')}</span>
             </span>

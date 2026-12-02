@@ -262,3 +262,84 @@
     grid-column: 1 / -1;
   }
 }
+
+/* Navbar Peta Risiko: kontrol cari, parameter, dan tanggal di tengah bilah; akun dan bahasa di kanan */
+.peta-navbar-kontrol {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+  margin-left: 12px;
+}
+
+.peta-navbar-cari {
+  flex: 1 1 200px;
+  max-width: 360px;
+}
+
+.peta-navbar-kanan {
+  margin-left: auto;
+}
+
+/* Kontrol formulir di navbar setinggi 36 px seperti tombol lain; area sentuh tetap 44 px */
+.peta-navbar .cari-kotak {
+  height: 36px;
+  min-height: 0;
+}
+
+.peta-navbar .cari-kotak input {
+  min-height: var(--target-sentuh);
+  margin-block: -4px;
+}
+
+.peta-navbar .pilih-parameter,
+.peta-navbar .tanggal-trigger {
+  position: relative;
+  min-height: 36px;
+  font-size: 14px;
+}
+
+.peta-navbar .pilih-parameter::after,
+.peta-navbar .tanggal-trigger::after {
+  content: '';
+  position: absolute;
+  inset: -4px 0;
+}
+
+/* Panel cari penuh lebar tepat di bawah navbar (mobile) */
+.peta-cari-mobile {
+  position: fixed;
+  top: var(--tinggi-navbar);
+  left: 0;
+  right: 0;
+  z-index: 999;
+  padding: 12px 16px 16px;
+  border-bottom: 1px solid var(--garis);
+  background: var(--permukaan);
+  box-shadow: var(--shadow-3);
+}
+
+/* Tablet: kontrol turun ke baris kedua bila tidak muat satu baris */
+@media (min-width: 768px) and (max-width: 1139px) {
+  .peta-navbar {
+    height: auto;
+    min-height: var(--tinggi-navbar);
+  }
+
+  .peta-navbar .navbar-isi {
+    flex-wrap: wrap;
+    row-gap: 8px;
+    padding-block: 10px;
+  }
+
+  .peta-navbar-kontrol {
+    order: 3;
+    flex-basis: 100%;
+    margin-left: 0;
+  }
+
+  .peta-navbar-cari {
+    max-width: none;
+  }
+}

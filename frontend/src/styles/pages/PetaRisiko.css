@@ -3,11 +3,7 @@
   flex-direction: column;
 }
 
-.peta-cari {
-  width: 320px;
-}
-
-/* Grid bento desktop: peta terbesar, kartu fokus di kanan, deret per jam, lalu ringkasan dan sorotan */
+/* Grid bento desktop: peta dan kartu fokus setinggi sama, grafik per jam penuh, lalu ringkasan 2/3 dan sorotan 1/3 */
 .bento {
   display: grid;
   gap: var(--jarak-bento);
@@ -43,9 +39,19 @@
   grid-area: sorotan;
 }
 
+/* Kartu peta: strip konteks di atas, area peta mengisi sisa tinggi */
 .kartu-peta {
+  display: flex;
+  flex-direction: column;
   height: 100%;
   padding: 8px;
+}
+
+.kartu-peta-isi {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  margin-top: 8px;
 }
 
 .kartu-fokus,
@@ -55,7 +61,7 @@
 }
 
 .kartu-jam {
-  padding: 18px 22px;
+  padding: 18px 22px 14px;
 }
 
 .peta-skeleton {
@@ -71,11 +77,12 @@
   height: 100%;
 }
 
-/* Ringkasan: judul lalu ubin 2 kolom untuk parameter tercentang */
+/* Ringkasan: judul lalu ubin 2×2 yang mengisi tinggi baris agar dasar kartu rata dengan sorotan */
 .ringkasan {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  align-content: start;
+  grid-template-rows: auto;
+  grid-auto-rows: 1fr;
   gap: 14px;
   height: 100%;
 }
@@ -84,43 +91,66 @@
   grid-column: 1 / -1;
 }
 
-/* Tablet: peta penuh lebar, kartu fokus dan deret per jam di bawahnya */
+/* Kontrol parameter dan tanggal tepat di atas peta (mobile) */
+.peta-kontrol-mobile {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.peta-kontrol-mobile > * {
+  width: 100%;
+  min-width: 0;
+}
+
+/* Tablet: peta penuh lebar, lalu kartu fokus, grafik per jam, ringkasan 2/3 dan sorotan 1/3 */
 @media (min-width: 768px) and (max-width: 1279px) {
   .bento {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     grid-template-rows: 480px auto auto auto;
     grid-template-areas:
-      'peta peta'
-      'fokus fokus'
-      'jam jam'
-      'ringkasan sorotan';
-  }
-
-  .peta-cari {
-    width: 260px;
+      'peta peta peta'
+      'fokus fokus fokus'
+      'jam jam jam'
+      'ringkasan ringkasan sorotan';
   }
 }
 
-/* Mobile: kartu fokus di atas peta, deret per jam di bottom sheet */
+/* Tablet sempit: sorotan 1/3 terlalu sempit untuk badge kategori, ringkasan dan sorotan bertumpuk */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .bento {
+    grid-template-rows: 480px auto auto auto auto;
+    grid-template-areas:
+      'peta peta peta'
+      'fokus fokus fokus'
+      'jam jam jam'
+      'ringkasan ringkasan ringkasan'
+      'sorotan sorotan sorotan';
+  }
+}
+
+/* Mobile: kontrol di atas peta, lalu kartu fokus, grafik per jam, ringkasan dan sorotan bertumpuk */
 @media (max-width: 767px) {
   .bento {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto max(340px, 56vh) auto auto;
+    grid-template-rows: max(360px, 58vh) auto auto auto auto;
     grid-template-areas:
-      'fokus'
       'peta'
+      'fokus'
+      'jam'
       'ringkasan'
       'sorotan';
     gap: 16px;
   }
 
-  .peta-cari {
-    width: 100%;
-  }
-
   .kartu-fokus,
   .kartu-sorotan-daftar {
     padding: 18px;
+  }
+
+  .kartu-jam {
+    padding: 16px 16px 12px;
   }
 
   .kartu-peta {
@@ -136,7 +166,7 @@
   }
 }
 
-/* Isi kartu fokus mengisi tinggi kartu agar tombol grafik berada di bawah */
+/* Isi kartu fokus mengisi tinggi kartu agar nilai parameter lain menempel di dasar */
 .kartu-fokus > div {
   height: 100%;
 }

@@ -23,8 +23,8 @@ function dalamRentang(iso, min, max) {
   return (!min || iso >= min) && (!max || iso <= max)
 }
 
-// Pemilih tanggal dengan kalender kustom; nama bulan dipendekkan di layar mobile
-export default function DatePicker({ value, onChange, min, max, label }) {
+// Pemilih tanggal dengan kalender kustom; nama bulan dipendekkan di layar mobile, nama hari opsional
+export default function DatePicker({ value, onChange, min, max, label, denganHari = false }) {
   const { t } = useTranslation()
   const f = useFormat()
   const ringkas = useMediaQuery(MEDIA.mobile)
@@ -68,7 +68,7 @@ export default function DatePicker({ value, onChange, min, max, label }) {
     <Popover.Root open={terbuka} onOpenChange={bukaTutup}>
       <Popover.Trigger className={`tanggal-trigger ${ringkas ? 'tanggal-ringkas' : ''}`} aria-label={`${labelTombol}: ${f.tanggalPanjang(value)}`}>
         <Calendar size={18} aria-hidden="true" />
-        <span>{f.tanggalTombol(value, ringkas)}</span>
+        <span>{denganHari ? f.tanggalTombolHari(value, ringkas) : f.tanggalTombol(value, ringkas)}</span>
       </Popover.Trigger>
       <Popover.Portal>
         <Popover.Content className="popover-panel kalender" sideOffset={8} align="end" collisionPadding={16}>

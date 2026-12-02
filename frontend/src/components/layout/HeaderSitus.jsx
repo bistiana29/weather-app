@@ -30,14 +30,14 @@ export default function HeaderSitus() {
   const tautan = (kelas, onClick) =>
     MENU_SITUS.map(({ id, label }) => {
       const sorot = kelas === 'navbar-tautan' && aktif === id && <SorotNavbar grup="situs-sorot" />
-      const props = { key: id, className: kelas, onClick, 'aria-current': aktif === id ? 'location' : undefined }
+      const props = { className: kelas, onClick, 'aria-current': aktif === id ? 'location' : undefined }
       return beranda ? (
-        <a {...props} href={`#${id}`}>
+        <a key={id} {...props} href={`#${id}`}>
           {sorot}
           {t(label)}
         </a>
       ) : (
-        <Link {...props} to={`/#${id}`}>
+        <Link key={id} {...props} to={`/#${id}`}>
           {t(label)}
         </Link>
       )

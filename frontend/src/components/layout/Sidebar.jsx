@@ -1,3 +1,4 @@
+import { Dialog } from 'radix-ui'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { NavLink } from 'react-router'
@@ -37,7 +38,7 @@ function ItemSidebar({ item, ciut }) {
 }
 
 // Sidebar yang bisa ditarik lebarnya, diciutkan jadi rail, dan jadi navigasi bawah di mobile; status dari layout
-export default function Sidebar({ status, items, itemsBawah = [], kepala, judulMobile, nada = 'terang' }) {
+export default function Sidebar({ status, items, itemsBawah = [], kepala, judulMobile, nada = 'terang', drawerMobile = false }) {
   const { t } = useTranslation()
   const [menarik, setMenarik] = useState(false)
   const { mobile, ciut, ubahLebar } = status
@@ -64,6 +65,33 @@ export default function Sidebar({ status, items, itemsBawah = [], kepala, judulM
     if (!arah) return
     e.preventDefault()
     ubahLebar((l) => l + arah * LANGKAH_KEYBOARD)
+  }
+
+  // Mobile mode drawer (admin): sidebar penuh tampil sebagai panel geser dari kiri, dibuka dari navbar halaman
+  if (mobile && drawerMobile) {
+    return (
+      <Dialog.Root open={status.drawerTerbuka} onOpenChange={status.setDrawerTerbuka}>
+        <Dialog.Portal>
+          <Dialog.Overlay className="drawer-latar" />
+          <Dialog.Content className={`sidebar drawer-sidebar nada-${nada}`} aria-describedby={undefined}>
+            <Dialog.Title className="sr-only">{t('umum.nav.navigasiUtama')}</Dialog.Title>
+            <div className="sidebar-kepala">{kepala(false)}</div>
+            <nav className="sidebar-nav" aria-label={t('umum.nav.navigasiUtama')} onClick={() => status.setDrawerTerbuka(false)}>
+              <ul>
+                {items.map((item) => (
+                  <ItemSidebar key={item.to} item={item} ciut={false} />
+                ))}
+              </ul>
+            </nav>
+            <ul className="sidebar-bawah" onClick={() => status.setDrawerTerbuka(false)}>
+              {itemsBawah.map((item) => (
+                <ItemSidebar key={item.label} item={item} ciut={false} />
+              ))}
+            </ul>
+          </Dialog.Content>
+        </Dialog.Portal>
+      </Dialog.Root>
+    )
   }
 
   // Mobile: bilah atas yang sama dengan area publik (garis progres gulir) dan navigasi bawah

@@ -113,6 +113,21 @@ export function ambangParameter(parameter, { normal } = {}) {
   return null
 }
 
+// Batas ekstrem per parameter untuk garis merah grafik per jam (hujan: Hujan Ekstrem; suhu butuh nilai normal)
+export function batasEkstrem(parameter, { normal } = {}) {
+  if (parameter === 'hujan') return { nilai: A.hujanEkstrem, arah: 'atas' }
+  if (parameter === 'suhu') return normal != null ? { nilai: normal + A.suhuDiAtasNormal, arah: 'atas' } : null
+  if (parameter === 'angin') return { nilai: A.anginKencangKmj, arah: 'atas' }
+  if (parameter === 'jarak-pandang') return { nilai: A.jarakPandangM, arah: 'bawah' }
+  return null
+}
+
+// Apakah nilai melewati batas ekstrem (jam ekstrem di grafik per jam)
+export function melewatiBatas(nilai, batas) {
+  if (!batas) return false
+  return batas.arah === 'bawah' ? nilai < batas.nilai : nilai >= batas.nilai
+}
+
 // Tentukan kategori dari nilai (suhu butuh nilai normal setempat)
 export function kategoriDari(parameter, nilai, { normal } = {}) {
   if (parameter === 'hujan') {

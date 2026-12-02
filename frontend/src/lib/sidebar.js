@@ -24,6 +24,8 @@ export function useStatusSidebar(storageKey) {
   const tablet = useMediaQuery(MEDIA.tablet)
   const [simpanan, setSimpanan] = useState(() => bacaSimpanan(storageKey))
   const [lebarTablet, setLebarTablet] = useState(false)
+  // Drawer navigasi di mobile (dipakai panel admin)
+  const [drawerTerbuka, setDrawerTerbuka] = useState(false)
 
   useEffect(() => {
     try {
@@ -39,6 +41,8 @@ export function useStatusSidebar(storageKey) {
     lebar: simpanan.lebar,
     ubahLebar: (lebar) => setSimpanan((s) => ({ ...s, lebar: batasiLebar(typeof lebar === 'function' ? lebar(s.lebar) : lebar) })),
     toggle: () => (tablet ? setLebarTablet((v) => !v) : setSimpanan((s) => ({ ...s, ciut: !s.ciut }))),
+    drawerTerbuka: mobile && drawerTerbuka,
+    setDrawerTerbuka,
   }
 }
 

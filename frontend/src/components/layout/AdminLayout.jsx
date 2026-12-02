@@ -59,13 +59,14 @@ export default function AdminLayout() {
   return (
     <I18nextProvider i18n={i18nAdmin}>
     <KonteksLayout value={{ sidebar: statusSidebar, tampilBahasa: false }}>
-    <div className="layout-sidebar">
+    <div className="layout-sidebar layout-admin">
       <a href="#konten" className="lewati">Lewati ke konten</a>
       <Sidebar
         status={statusSidebar}
         items={ITEMS}
         itemsBawah={itemsBawah}
         nada="gelap"
+        drawerMobile
         judulMobile={<JudulAdmin ciut={false} />}
         kepala={(ciut) => <JudulAdmin ciut={ciut} />}
       />

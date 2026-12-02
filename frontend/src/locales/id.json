@@ -309,11 +309,10 @@
       "judul": "Prakiraan per jam",
       "legenda": "Keterangan grafik",
       "legendaBatas": "batas ekstrem",
-      "legendaEkstrem": "jam ekstrem",
       "wilayahGeser": "Grafik prakiraan per jam, dapat digeser ke samping",
       "puncak": "puncak",
       "terendah": "terendah",
-      "ringkasBaris": "{{parameter}} per jam dalam {{satuan}}: {{jenis}} {{nilai}} pukul {{jam}}; {{n}} jam melewati batas ekstrem {{batas}}.",
+      "ringkasBaris": "{{parameter}} per jam dalam {{satuan}}: {{jenis}} {{nilai}} pukul {{jam}}; {{n}} jam berisiko; batas ekstrem {{batas}}.",
       "batas": {
         "hujan": "Ekstrem",
         "suhu": "Ekstrem",
@@ -321,7 +320,9 @@
         "jarak-pandang": "Ekstrem"
       },
       "gagal": "Prakiraan per jam gagal dimuat.",
-      "batasLuar": "batas {{nilai}}"
+      "batasLuar": "batas {{nilai}}",
+      "legendaBerisiko": "jam berisiko",
+      "legendaRentang": "rentang jam berisiko"
     },
     "navbar": {
       "tutupCari": "Tutup pencarian"

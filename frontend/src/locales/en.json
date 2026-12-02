@@ -309,11 +309,10 @@
       "judul": "Hourly forecast",
       "legenda": "Chart key",
       "legendaBatas": "extreme threshold",
-      "legendaEkstrem": "extreme hour",
       "wilayahGeser": "Hourly forecast chart, scrolls sideways",
       "puncak": "peak",
       "terendah": "lowest",
-      "ringkasBaris": "Hourly {{parameter}} in {{satuan}}: {{jenis}} {{nilai}} at {{jam}}; {{n}} hours past the extreme threshold {{batas}}.",
+      "ringkasBaris": "Hourly {{parameter}} in {{satuan}}: {{jenis}} {{nilai}} at {{jam}}; {{n}} at-risk hours; extreme threshold {{batas}}.",
       "batas": {
         "hujan": "Extreme",
         "suhu": "Extreme",
@@ -321,7 +320,9 @@
         "jarak-pandang": "Extreme"
       },
       "gagal": "The hourly forecast could not be loaded.",
-      "batasLuar": "threshold {{nilai}}"
+      "batasLuar": "threshold {{nilai}}",
+      "legendaBerisiko": "at-risk hour",
+      "legendaRentang": "at-risk hour range"
     },
     "navbar": {
       "tutupCari": "Close search"
