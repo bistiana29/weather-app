@@ -2,7 +2,7 @@
 .simulasi {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 12px;
 }
 
 .simulasi-kepala {
@@ -15,12 +15,21 @@
 .simulasi-kepala h2 {
   display: flex;
   align-items: center;
-  gap: 8px;
-  font-size: var(--fs-judul-kartu);
+  gap: 10px;
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+}
+
+.simulasi-kepala h2 svg {
+  flex-shrink: 0;
+  color: var(--biru);
 }
 
 .simulasi-catatan {
-  font-size: 13px;
+  font-size: 0.875rem;
+  line-height: 1.5;
 }
 
 /* Layar percakapan bernuansa langit */
@@ -28,10 +37,20 @@
   display: flex;
   flex-direction: column;
   min-height: 340px;
-  padding: 16px;
-  border-radius: 20px;
+  padding: 20px;
+  border-radius: var(--radius-sedang);
   background: var(--langit-pucat);
   border: 1px solid var(--sorot-garis);
+}
+
+@media (max-width: 767px) {
+  .simulasi-kepala h2 {
+    font-size: 1.125rem;
+  }
+
+  .simulasi-layar {
+    padding: 16px;
+  }
 }
 
 .simulasi-kosong {
