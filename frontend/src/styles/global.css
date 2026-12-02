@@ -141,6 +141,7 @@ main:focus:not(:focus-visible) {
 /* Wadah tabel yang bisa digeser horizontal */
 .gulir-horizontal {
   overflow-x: auto;
+  overscroll-behavior-x: contain;
   -webkit-overflow-scrolling: touch;
 }
 

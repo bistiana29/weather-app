@@ -262,8 +262,10 @@ export default function Data() {
                 <p className="titik-sub">{polylabel.length} kelurahan polylabel</p>
                 <ul className="chip-daftar">
                   {polylabel.map((k) => (
-                    <li key={k.kelurahan_id} className="chip" title={`Kecamatan ${k.kecamatan}`}>
-                      {k.desa}
+                    <li key={k.kelurahan_id}>
+                      <Tooltip label={`Kecamatan ${k.kecamatan}`}>
+                        <span className="chip" tabIndex={0}>{k.desa}</span>
+                      </Tooltip>
                     </li>
                   ))}
                 </ul>
@@ -272,8 +274,10 @@ export default function Data() {
                 <p className="titik-sub">Stasiun validasi BMKG</p>
                 <ul className="chip-daftar">
                   {stasiunQ.data.map((s) => (
-                    <li key={s.id_wmo} className="chip" title={`WMO ${s.id_wmo}, elevasi ${s.elevasi_m} m`}>
-                      {s.nama.replace('Stasiun Meteorologi ', '')}
+                    <li key={s.id_wmo}>
+                      <Tooltip label={`WMO ${s.id_wmo}, elevasi ${s.elevasi_m} m`}>
+                        <span className="chip" tabIndex={0}>{s.nama.replace('Stasiun Meteorologi ', '')}</span>
+                      </Tooltip>
                     </li>
                   ))}
                 </ul>

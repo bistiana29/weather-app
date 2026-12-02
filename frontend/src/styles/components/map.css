@@ -184,36 +184,21 @@
   opacity: 1;
 }
 
-/* Lapisan shimmer saat data risiko dimuat */
+/* Lapisan denyut halus saat data risiko dimuat */
 .peta-memuat {
   position: absolute;
   inset: 0;
   z-index: 450;
   border-radius: 18px;
+  background: rgba(255, 255, 255, 0.35);
   pointer-events: none;
-  overflow: hidden;
-}
-
-.peta-memuat::after {
-  content: '';
-  position: absolute;
-  top: -10%;
-  bottom: -10%;
-  left: 0;
-  width: 35%;
-  background: rgba(255, 255, 255, 0.5);
-  filter: blur(24px);
-  transform: translateX(-120%);
-  animation: shimmer 1.6s ease-in-out infinite;
+  animation: denyut-skeleton 1.5s ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .info-peta,
   .peta-memuat {
-    background: rgba(255, 255, 255, 0.35);
-  }
-
-  .peta-memuat::after {
-    display: none;
+    animation: none;
   }
 }
 

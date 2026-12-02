@@ -44,20 +44,27 @@ export default function Sidebar({ status, items, itemsBawah = [], kepala, judulM
   const { mobile, ciut, ubahLebar } = status
   const lebar = ciut ? LEBAR_RAIL : status.lebar
 
-  // Tarik pegangan untuk mengubah lebar
+  // Tarik pegangan untuk mengubah lebar; bersihkan state jika gestur dibatalkan atau jendela kehilangan fokus
   function mulaiTarik(e) {
     e.preventDefault()
+    const idPointer = e.pointerId
     const awalX = e.clientX
     const awalLebar = status.lebar
     setMenarik(true)
-    const gerak = (ev) => ubahLebar(awalLebar + ev.clientX - awalX)
+    const gerak = (ev) => {
+      if (ev.pointerId === idPointer) ubahLebar(awalLebar + ev.clientX - awalX)
+    }
     const selesai = () => {
       setMenarik(false)
       window.removeEventListener('pointermove', gerak)
       window.removeEventListener('pointerup', selesai)
+      window.removeEventListener('pointercancel', selesai)
+      window.removeEventListener('blur', selesai)
     }
     window.addEventListener('pointermove', gerak)
     window.addEventListener('pointerup', selesai)
+    window.addEventListener('pointercancel', selesai)
+    window.addEventListener('blur', selesai)
   }
 
   function tarikKeyboard(e) {

@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { RadioTower, RotateCw, Send, Users } from 'lucide-react'
 import { motion } from 'motion/react'
+import { useMemo, useState } from 'react'
 import { getGateway, getNotifikasiLog, getPenggunaAdmin, kirimUlangNotifikasi } from '../../api/admin'
 import { MAKS_KELURAHAN_PANTAUAN } from '../../api/pengguna'
 import { BadgeStatus, BarisSkeleton } from '../../components/admin/AdminUI'
@@ -8,14 +9,48 @@ import KepalaAdmin from '../../components/admin/AdminHeader'
 import Button from '../../components/ui/Button'
 import Card from '../../components/ui/Card'
 import Pesan from '../../components/ui/Alert'
+import Select from '../../components/ui/Select'
 import Skeleton from '../../components/ui/Skeleton'
 import { VARIAN_GRID, VARIAN_KARTU } from '../../lib/theme'
 import { formatPanjang, formatWaktuWib } from '../../lib/tanggal'
 import '../../styles/pages/Admin.css'
 
-// Halaman distribusi (sementara, didesain ulang di bagian 2): status gateway, log kiriman 12.00 WIB, kirim ulang, pengguna
+const BARIS_PER_HALAMAN = 20
+const OPSI_STATUS = [
+  { value: 'semua', label: 'Semua status' },
+  { value: 'gagal', label: 'Gagal' },
+  { value: 'terkirim', label: 'Terkirim' },
+]
+
+// Kontrol paginasi ringkas untuk tabel admin
+function Paginasi({ halaman, total, perHalaman, onUbah }) {
+  const totalHalaman = Math.max(1, Math.ceil(total / perHalaman))
+  if (total <= perHalaman) return null
+  const awal = (halaman - 1) * perHalaman + 1
+  const akhir = Math.min(total, halaman * perHalaman)
+  return (
+    <div className="admin-paginasi">
+      <span className="teks-sekunder">
+        Menampilkan {awal}–{akhir} dari {total}
+      </span>
+      <div className="admin-paginasi-tombol">
+        <Button ukuran="kecil" variant="sekunder" disabled={halaman <= 1} onClick={() => onUbah(halaman - 1)}>
+          Sebelumnya
+        </Button>
+        <Button ukuran="kecil" variant="sekunder" disabled={halaman >= totalHalaman} onClick={() => onUbah(halaman + 1)}>
+          Berikutnya
+        </Button>
+      </div>
+    </div>
+  )
+}
+
+// Halaman distribusi: status gateway, log kiriman 12.00 WIB, kirim ulang, pengguna
 export default function Distribusi() {
   const queryClient = useQueryClient()
+  const [filterStatus, setFilterStatus] = useState('semua')
+  const [halLog, setHalLog] = useState(1)
+  const [halPengguna, setHalPengguna] = useState(1)
   const gatewayQ = useQuery({ queryKey: ['admin', 'gateway'], queryFn: getGateway })
   const logQ = useQuery({ queryKey: ['admin', 'notifikasi-log'], queryFn: getNotifikasiLog })
   const penggunaQ = useQuery({ queryKey: ['admin', 'pengguna'], queryFn: getPenggunaAdmin })
@@ -25,7 +60,20 @@ export default function Distribusi() {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['admin', 'notifikasi-log'] }),
   })
 
-  const log = logQ.data ?? []
+  const log = useMemo(() => logQ.data ?? [], [logQ.data])
+  const logTersaring = useMemo(
+    () => (filterStatus === 'semua' ? log : log.filter((n) => n.status === filterStatus)),
+    [log, filterStatus],
+  )
+  const irisanLog = useMemo(
+    () => logTersaring.slice((halLog - 1) * BARIS_PER_HALAMAN, halLog * BARIS_PER_HALAMAN),
+    [logTersaring, halLog],
+  )
+  const pengguna = useMemo(() => penggunaQ.data ?? [], [penggunaQ.data])
+  const irisanPengguna = useMemo(
+    () => pengguna.slice((halPengguna - 1) * BARIS_PER_HALAMAN, halPengguna * BARIS_PER_HALAMAN),
+    [pengguna, halPengguna],
+  )
   const hitung = (status) => log.filter((n) => n.status === status).length
 
   return (
@@ -105,10 +153,24 @@ export default function Distribusi() {
 
         <motion.section variants={VARIAN_KARTU} className="span-penuh" aria-labelledby="log-judul">
           <Card className="admin-kartu">
-            <h2 id="log-judul" className="admin-judul-kartu">
-              <Send size={20} aria-hidden="true" />
-              Log kiriman 12.00 WIB
-            </h2>
+            <div className="admin-kartu-kepala">
+              <h2 id="log-judul" className="admin-judul-kartu">
+                <Send size={20} aria-hidden="true" />
+                Log kiriman 12.00 WIB
+              </h2>
+              <div className="admin-filter">
+                <Select
+                  label="Filter status kiriman"
+                  sembunyikanLabel
+                  value={filterStatus}
+                  onValueChange={(nilai) => {
+                    setFilterStatus(nilai)
+                    setHalLog(1)
+                  }}
+                  options={OPSI_STATUS}
+                />
+              </div>
+            </div>
             {kirimUlang.isError && <Pesan nada="galat">{kirimUlang.error.message}</Pesan>}
             <div className="gulir-horizontal">
               <table className="tabel">
@@ -126,8 +188,8 @@ export default function Distribusi() {
                 <tbody>
                   {logQ.isPending ? (
                     <BarisSkeleton kolom={7} baris={5} />
-                  ) : (
-                    log.map((n) => (
+                  ) : irisanLog.length ? (
+                    irisanLog.map((n) => (
                       <tr key={n.id}>
                         <td>{n.pengguna}</td>
                         <td>{n.no_wa_samar}</td>
@@ -154,10 +216,15 @@ export default function Distribusi() {
                         </td>
                       </tr>
                     ))
+                  ) : (
+                    <tr>
+                      <td colSpan={7} className="teks-sekunder">Tidak ada log untuk status ini.</td>
+                    </tr>
                   )}
                 </tbody>
               </table>
             </div>
+            {!logQ.isPending && <Paginasi halaman={halLog} total={logTersaring.length} perHalaman={BARIS_PER_HALAMAN} onUbah={setHalLog} />}
           </Card>
         </motion.section>
 
@@ -185,7 +252,7 @@ export default function Distribusi() {
                   {penggunaQ.isPending ? (
                     <BarisSkeleton kolom={7} baris={5} />
                   ) : (
-                    penggunaQ.data.map((u) => (
+                    irisanPengguna.map((u) => (
                       <tr key={u.id}>
                         <td>{u.nama}</td>
                         <td>{u.email_samar}</td>
@@ -200,6 +267,7 @@ export default function Distribusi() {
                 </tbody>
               </table>
             </div>
+            {!penggunaQ.isPending && <Paginasi halaman={halPengguna} total={pengguna.length} perHalaman={BARIS_PER_HALAMAN} onUbah={setHalPengguna} />}
           </Card>
         </motion.section>
       </motion.div>

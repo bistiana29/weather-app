@@ -120,12 +120,12 @@ function LinimasaSiklus({ tahap, memuat }) {
                     </span>
                   )
                 })}
-                <i className="linimasa-batas" style={{ left: persen(menit(t.batas)) }} title={`Batas ${teksJam(t.batas)}`} aria-hidden="true" />
+                <i className="linimasa-batas" style={{ left: persen(menit(t.batas)) }} aria-hidden="true" />
               </span>
               <span className={`linimasa-selesai ${lewat > 0 ? 'terlambat' : ''}`}>
                 {lewat > 0 && <TriangleAlert size={14} aria-hidden="true" />}
                 {teksJam(selesai)}
-                <span className="linimasa-selisih">{lewat > 0 ? `lewat ${lewat} mnt` : `batas ${teksJam(t.batas)}`}</span>
+                <span className="linimasa-selisih">{lewat > 0 ? `lewat ${lewat} mnt (batas ${teksJam(t.batas)})` : `batas ${teksJam(t.batas)}`}</span>
               </span>
             </li>
           )

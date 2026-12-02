@@ -64,6 +64,7 @@ export default function ResetPassword() {
       <form className="auth-form" onSubmit={kirim} noValidate>
         <TextField
           label={t('auth.reset.passwordBaru')}
+          required
           type="password"
           autoComplete="new-password"
           value={isian.password}
@@ -73,6 +74,7 @@ export default function ResetPassword() {
         />
         <TextField
           label={t('auth.ulangiPassword')}
+          required
           type="password"
           autoComplete="new-password"
           value={isian.ulangi}

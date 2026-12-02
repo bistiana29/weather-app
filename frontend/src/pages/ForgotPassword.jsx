@@ -64,6 +64,7 @@ export default function LupaPassword() {
         <form className="auth-form" onSubmit={kirim} noValidate>
           <TextField
             label={t('auth.email')}
+            required
             type="email"
             autoComplete="email"
             placeholder={t('auth.emailPlaceholder')}

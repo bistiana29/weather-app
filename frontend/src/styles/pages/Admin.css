@@ -117,26 +117,38 @@ td.heatmap-sel {
   min-width: 24px;
   height: 20px;
   border-radius: 5px;
+  cursor: pointer;
+}
+
+td.heatmap-sel:focus-visible {
+  outline: 2px solid var(--cincin);
+  outline-offset: 1px;
 }
 
 .hm-penuh {
-  background: #16c47f;
+  background: var(--hm-penuh);
 }
 
 .hm-tinggi {
-  background: #ffd65a;
+  background: var(--hm-tinggi);
 }
 
 .hm-sebagian {
-  background: #ff9d23;
+  background: var(--hm-sebagian);
 }
 
 .hm-kosong {
-  background: #f93827;
+  background: var(--hm-kosong);
 }
 
 .hm-tanpa {
-  background: #eeeeee;
+  background: var(--hm-tanpa);
+}
+
+.heatmap-info {
+  min-height: 20px;
+  font-size: var(--fs-kecil);
+  font-variant-numeric: tabular-nums;
 }
 
 .heatmap-legenda {
@@ -1537,6 +1549,7 @@ details[open] .kualitas-buka {
 }
 
 .chip {
+  display: inline-block;
   padding: 4px 10px;
   border: 1px solid var(--garis);
   border-radius: var(--radius-pill);
@@ -1544,6 +1557,27 @@ details[open] .kualitas-buka {
   color: var(--navy);
   font-size: var(--fs-kecil);
   font-weight: 600;
+}
+
+.chip:focus-visible {
+  outline: 3px solid var(--cincin);
+  outline-offset: 2px;
+}
+
+/* Paginasi tabel admin */
+.admin-paginasi {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  font-size: var(--fs-kecil);
+  font-variant-numeric: tabular-nums;
+}
+
+.admin-paginasi-tombol {
+  display: flex;
+  gap: 8px;
 }
 
 /* Riwayat model */

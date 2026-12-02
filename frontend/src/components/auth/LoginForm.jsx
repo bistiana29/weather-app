@@ -68,6 +68,7 @@ export default function FormMasuk({ role, tampilLupa = false }) {
       <form className="auth-form" onSubmit={kirim} noValidate>
         <TextField
           label={t('auth.email')}
+          required
           type="email"
           autoComplete="email"
           placeholder={t('auth.emailPlaceholder')}
@@ -77,6 +78,7 @@ export default function FormMasuk({ role, tampilLupa = false }) {
         />
         <TextField
           label={t('auth.password')}
+          required
           type="password"
           autoComplete="current-password"
           placeholder="••••••••"

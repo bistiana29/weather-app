@@ -22,8 +22,9 @@ import { formatRingkas, formatWaktuWib } from '../../lib/tanggal'
 import '../../styles/components/map.css'
 import '../../styles/pages/Admin.css'
 
-const METRIK_KOSONG = '[ ]'
+const METRIK_KOSONG = '–'
 const metrik = (n) => (n == null ? METRIK_KOSONG : n.toLocaleString('id-ID', { maximumFractionDigits: 3 }))
+const formatSumbu = (n) => Number(n).toLocaleString('id-ID', { maximumFractionDigits: 1 })
 
 // Grafik RMSE produksi vs baseline persistence dengan batas drift; kosong jika metrik belum ada
 function GrafikEvaluasi({ data, memuat }) {
@@ -41,13 +42,13 @@ function GrafikEvaluasi({ data, memuat }) {
           <LineChart data={data} margin={{ top: 12, right: 12, bottom: 0, left: -12 }}>
             <CartesianGrid vertical={false} stroke={WARNA.gridGrafik} />
             <XAxis dataKey="tanggal" tickFormatter={formatRingkas} interval={6} tick={SUMBU_GRAFIK} tickLine={false} axisLine={{ stroke: WARNA.garis }} />
-            <YAxis domain={[0, 1]} tickFormatter={() => METRIK_KOSONG} tick={SUMBU_GRAFIK} tickLine={false} axisLine={false} width={44} />
+            <YAxis domain={['auto', 'auto']} tickFormatter={formatSumbu} tick={SUMBU_GRAFIK} tickLine={false} axisLine={false} width={48} />
             <Line dataKey="rmse_produksi" stroke={WARNA.navy} strokeWidth={2} dot={false} isAnimationActive={false} />
             <Line dataKey="rmse_persistence" stroke={WARNA.biru} strokeWidth={2} strokeDasharray="6 4" dot={false} isAnimationActive={false} />
             <Line dataKey="batas_drift" stroke={WARNA.ambang} strokeWidth={1.5} strokeDasharray="2 4" dot={false} isAnimationActive={false} />
           </LineChart>
         </ResponsiveContainer>
-        {!adaNilai && <p className="grafik-evaluasi-kosong">Metrik evaluasi belum tersedia {METRIK_KOSONG}</p>}
+        {!adaNilai && <p className="grafik-evaluasi-kosong">Metrik evaluasi belum tersedia.</p>}
       </div>
     </figure>
   )
@@ -250,7 +251,7 @@ export default function Model() {
                         <td>{LABEL_SUMBER[s.sumber]}</td>
                         <td><code>{s.kolom_sumber}</code></td>
                         <td>{s.metrik}</td>
-                        <td className="angka">{metrik(s.nilai_metrik)}</td>
+                        <td className="angka">{s.nilai_metrik == null ? METRIK_KOSONG : `${metrik(s.nilai_metrik)} ${s.satuan}`}</td>
                       </tr>
                     ))
                   )}

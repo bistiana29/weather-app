@@ -139,36 +139,25 @@
 /* Skeleton */
 .skeleton {
   display: block;
-  position: relative;
-  overflow: hidden;
   background: var(--skeleton);
+  animation: denyut-skeleton 1.5s ease-in-out infinite;
 }
 
-.skeleton::after {
-  content: '';
-  position: absolute;
-  top: -20%;
-  bottom: -20%;
-  left: 0;
-  width: 45%;
-  background: rgba(255, 255, 255, 0.55);
-  filter: blur(14px);
-  transform: translateX(-120%);
-  animation: shimmer 1.4s ease-in-out infinite;
-}
+@keyframes denyut-skeleton {
+  0%,
+  100% {
+    opacity: 1;
+  }
 
-/* Shimmer: pita putih solid yang diburamkan bergeser melintasi skeleton (tanpa gradasi) */
-@keyframes shimmer {
-  to {
-    transform: translateX(260%);
+  50% {
+    opacity: 0.52;
   }
 }
 
-/* Kurangi gerak: shimmer berhenti, panel dan dialog hanya memudar tanpa bergeser */
+/* Kurangi gerak: denyut skeleton berhenti, panel dan dialog hanya memudar tanpa bergeser */
 @media (prefers-reduced-motion: reduce) {
-  .skeleton::after {
+  .skeleton {
     animation: none;
-    display: none;
   }
 
   .popover-panel,

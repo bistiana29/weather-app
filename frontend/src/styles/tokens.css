@@ -40,6 +40,19 @@
 
   --navy-gelap: #12284a;
 
+  /* Teks terang di atas permukaan navy (kontras ≥ 4,5:1) */
+  --teks-gelap-utama: #e3edf5;
+  --teks-gelap-sekunder: #d6e6f2;
+  --teks-gelap-redup: #cfdeea;
+  --teks-gelap-nol: #bfccdb;
+
+  /* Warna skala kelengkapan heatmap admin */
+  --hm-penuh: #16c47f;
+  --hm-tinggi: #ffd65a;
+  --hm-sebagian: #ff9d23;
+  --hm-kosong: #f93827;
+  --hm-tanpa: #eeeeee;
+
   /* Warna status admin: hanya untuk status, selalu disertai ikon dan teks */
   --berhasil: #1e6b3d;
   --berhasil-muda: #e6f4ea;

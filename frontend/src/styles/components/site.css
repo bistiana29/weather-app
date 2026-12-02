@@ -100,6 +100,7 @@
 }
 
 @media (max-width: 639px) {
+  .lb-akun,
   .lb-aksi-peta {
     display: none;
   }
@@ -151,7 +152,7 @@
 .lb-tnc p {
   max-width: 62ch;
   line-height: 1.6;
-  color: #d6e6f2;
+  color: var(--teks-gelap-sekunder);
 }
 
 .lb-tnc-daftar {

@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { formatRingkas } from '../../lib/tanggal'
 import Skeleton from '../ui/Skeleton'
 import { Istilah } from './AdminUI'
@@ -38,6 +38,7 @@ function teksSel(baris) {
 // Heatmap kelengkapan per kolom (dikelompokkan per sumber) dan tanggal WIB
 export default function HeatmapKelengkapan({ data, memuat }) {
   const gulirRef = useRef(null)
+  const [aktif, setAktif] = useState(null)
 
   // Di layar sempit, mulai dari tanggal terbaru (paling kanan)
   useEffect(() => {
@@ -93,9 +94,19 @@ export default function HeatmapKelengkapan({ data, memuat }) {
                   </th>
                   {tanggal.map((t) => {
                     const baris = sel(sumber, k, t)
+                    const info = { kolom: k, satuan: satuan(sumber, k), tanggal: formatRingkas(t), teks: teksSel(baris) }
+                    const keterangan = `${info.kolom} (${info.satuan}), ${info.tanggal}: ${info.teks}`
                     return (
-                      <td key={t} className={`heatmap-sel ${kelasSel(baris)}`} title={`${k}, ${t}: ${teksSel(baris)}`}>
-                        <span className="sr-only">{teksSel(baris)}</span>
+                      <td
+                        key={t}
+                        tabIndex={0}
+                        aria-label={keterangan}
+                        className={`heatmap-sel ${kelasSel(baris)}`}
+                        onMouseEnter={() => setAktif(info)}
+                        onFocus={() => setAktif(info)}
+                        onClick={() => setAktif(info)}
+                      >
+                        <span className="sr-only">{info.teks}</span>
                       </td>
                     )
                   })}
@@ -105,6 +116,11 @@ export default function HeatmapKelengkapan({ data, memuat }) {
           ))}
         </table>
       </div>
+      <p className="heatmap-info teks-sekunder" aria-live="polite">
+        {aktif
+          ? `${aktif.kolom} (${aktif.satuan}) · ${aktif.tanggal}: ${aktif.teks}`
+          : 'Pilih atau sorot sel untuk melihat rincian kelengkapan per jam.'}
+      </p>
       <ul className="heatmap-legenda" aria-label="Legenda persen data terisi">
         {SKALA.map((s) => (
           <li key={s.kelas}>
