@@ -1,4 +1,4 @@
-import { ChevronLeft, ShieldCheck } from 'lucide-react'
+import { ChevronLeft } from 'lucide-react'
 import { motion } from 'motion/react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
@@ -17,9 +17,7 @@ export default function KartuAuth({ judul, subjudul, children, kaki, lebar = 'se
             <PemilihBahasa />
           </div>
           <p className="auth-tanda-admin">
-            <span className="judul-admin-ikon" aria-hidden="true">
-              <ShieldCheck size={20} />
-            </span>
+            <img className="logo-tanda" src={`${import.meta.env.BASE_URL}LogoOg.svg`} alt="" width="40" height="40" />
             {t('auth.panelAdmin')}
           </p>
         </>

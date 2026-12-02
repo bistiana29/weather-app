@@ -10,7 +10,6 @@ import HeatmapKelengkapan from '../../components/admin/HeatmapKelengkapan'
 import KepalaAdmin from '../../components/admin/KepalaAdmin'
 import { LABEL_GRANULARITAS, LABEL_SUMBER } from '../../components/admin/label'
 import UnggahCsvBmkg from '../../components/admin/UnggahCsvBmkg'
-import Button from '../../components/ui/Button'
 import Card from '../../components/ui/Card'
 import Select from '../../components/ui/Select'
 import Skeleton from '../../components/ui/Skeleton'
@@ -66,11 +65,7 @@ export default function Data() {
       <KepalaAdmin
         judul="Data (ETL)"
         deskripsi="Cakupan data NASA POWER dan Open-Meteo, riwayat job, dan unggah observasi BMKG."
-        aksi={
-          <Button ikon={CalendarRange} onClick={() => setDialogBackfill(true)}>
-            Backfill
-          </Button>
-        }
+        aksi={[{ label: 'Backfill', ikon: CalendarRange, onClick: () => setDialogBackfill(true) }]}
       />
 
       <motion.div className="admin-grid" variants={VARIAN_GRID} initial="awal" animate="tampil">

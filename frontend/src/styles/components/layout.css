@@ -260,9 +260,11 @@
 }
 
 .layout-sidebar-main {
+  --pad-main-y: 28px;
+  --pad-main-x: 32px;
   flex: 1;
   min-width: 0;
-  padding: 28px 32px 40px;
+  padding: var(--pad-main-y) var(--pad-main-x) 40px;
 }
 
 .sidebar {
@@ -462,18 +464,6 @@
   min-height: var(--target-sentuh);
 }
 
-.judul-admin-ikon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 40px;
-  height: 40px;
-  flex-shrink: 0;
-  border-radius: 14px;
-  background: var(--biru);
-  color: var(--putih);
-}
-
 .judul-admin-teks {
   font-family: var(--font-heading);
   font-weight: 700;
@@ -529,12 +519,21 @@
   }
 
   .layout-sidebar-main {
-    padding: 16px 16px calc(var(--tinggi-nav-bawah) + 24px);
+    --pad-main-y: 16px;
+    --pad-main-x: 16px;
+    padding: var(--pad-main-y) var(--pad-main-x) calc(var(--tinggi-nav-bawah) + 24px);
+  }
+
+  /* Admin di mobile memakai drawer, tanpa navigasi bawah */
+  .layout-admin .layout-sidebar-main {
+    padding-bottom: 24px;
   }
 }
 
 @media (min-width: 768px) and (max-width: 1279px) {
   .layout-sidebar-main {
+    --pad-main-y: 24px;
+    --pad-main-x: 24px;
     padding: 24px;
   }
 }

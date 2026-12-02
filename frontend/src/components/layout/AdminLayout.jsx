@@ -1,4 +1,4 @@
-import { BrainCircuit, Database, Globe, LayoutDashboard, LogOut, Send, ShieldCheck } from 'lucide-react'
+import { BrainCircuit, Database, Globe, LayoutDashboard, LogOut, Send } from 'lucide-react'
 import { motion } from 'motion/react'
 import { useEffect } from 'react'
 import { I18nextProvider } from 'react-i18next'
@@ -21,9 +21,7 @@ const ITEMS = [
 function JudulAdmin({ ciut }) {
   return (
     <div className="judul-admin">
-      <span className="judul-admin-ikon" aria-hidden="true">
-        <ShieldCheck size={20} />
-      </span>
+      <img className="logo-tanda" src={`${import.meta.env.BASE_URL}LogoOg.svg`} alt="" width="40" height="40" />
       <span className={ciut ? 'sr-only' : 'judul-admin-teks'}>Panel Admin</span>
     </div>
   )
