@@ -12,12 +12,13 @@
 .layout-publik[data-beranda] {
   --gut-situs: 80px;
   --lebar-situs: 1280px;
-  --padt-situs: 120px;
+  --padt-situs: 88px;
 }
 
 @media (max-width: 1023px) {
   .layout-publik[data-beranda] {
     --gut-situs: 48px;
+    --padt-situs: 80px;
   }
 }
 
@@ -26,7 +27,7 @@
   .halaman-mandiri,
   .layout-publik[data-beranda] {
     --gut-situs: 16px;
-    --padt-situs: 72px;
+    --padt-situs: 64px;
     --fs-h3-situs: 1.125rem;
   }
 }
@@ -116,6 +117,8 @@
 
 /* Footer Syarat & Ketentuan: section navy terakhir berisi poin ketentuan, disclaimer, dan hak cipta */
 .lb-tnc {
+  /* Menu Ketentuan mendarat dengan judul 32 px di bawah jarak aman header, padding atas tersembunyi */
+  scroll-margin-top: calc(32px - var(--padt-situs));
   padding: var(--padt-situs) 0 40px;
   background: var(--navy);
   color: var(--putih);

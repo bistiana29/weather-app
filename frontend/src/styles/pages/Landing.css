@@ -1,7 +1,7 @@
 /* Beranda: hero foto parallax dan ritme section; semua judul Montserrat Bold agar senada dengan wordmark */
 .landing-baru {
   --gut: 80px;
-  --padt: 120px;
+  --padt: 88px;
   --padb: 72px;
   --fs-h1-landing: clamp(2.5rem, 1.4rem + 3.2vw, 4rem);
   --fs-h2-landing: clamp(1.875rem, 1.2rem + 1.8vw, 2.75rem);
@@ -11,13 +11,14 @@
 @media (max-width: 1023px) {
   .landing-baru {
     --gut: 48px;
+    --padt: 80px;
   }
 }
 
 @media (max-width: 639px) {
   .landing-baru {
     --gut: 16px;
-    --padt: 96px;
+    --padt: 64px;
     --padb: 48px;
     --fs-h3-landing: 1.125rem;
   }
@@ -405,6 +406,11 @@
 .bagian-landing {
   min-height: calc(var(--h, 1) * 100svh);
   padding: var(--padt) 0 var(--padb);
+}
+
+/* Tujuan menu anchor: padding atas section disembunyikan di bawah header agar judul mendarat 32 px di bawah jarak aman */
+.landing-baru > [id]:not(#beranda) {
+  scroll-margin-top: calc(32px - var(--padt));
 }
 
 /* Kepala section: judul dan satu kalimat pengantar */
