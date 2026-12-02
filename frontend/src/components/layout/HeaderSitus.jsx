@@ -1,4 +1,5 @@
 import { ArrowRight, Menu, X } from 'lucide-react'
+import { motion, useReducedMotion } from 'motion/react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, NavLink, useLocation } from 'react-router'
@@ -9,10 +10,18 @@ import { hariIniWib, tambahHari } from '../../lib/tanggal'
 import Button from '../ui/Button'
 import PemilihBahasa from '../ui/PemilihBahasa'
 import NavbarAtas from './NavbarAtas'
-import SorotNavbar from './SorotNavbar'
 import '../../styles/components/situs.css'
 
 const BASE = import.meta.env.BASE_URL
+
+// Pegas sorotan aktif: tidak terlalu kaku, redaman cukup agar tidak memantul
+const PEGAS_SOROT = { type: 'spring', stiffness: 260, damping: 32, mass: 0.9 }
+
+// Kapsul sorotan yang bergeser antar-tautan aktif dalam satu grup (layoutId sama per grup)
+function SorotNavbar({ grup }) {
+  const kurangiGerak = useReducedMotion()
+  return <motion.span layoutId={grup} className="navbar-sorot" transition={kurangiGerak ? { duration: 0 } : PEGAS_SOROT} aria-hidden="true" />
+}
 
 // Header situs (semua halaman publik dan autentikasi): wordmark, lima menu section beranda, akun, buka peta, bahasa, menu ringkas
 export default function HeaderSitus() {

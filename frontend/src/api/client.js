@@ -1,3 +1,5 @@
+
+
 // Mode mock aktif kecuali VITE_USE_MOCK=false (tanpa backend, default tetap mock)
 export const PAKAI_MOCK = String(import.meta.env.VITE_USE_MOCK ?? 'true').trim().toLowerCase() !== 'false'
 const API_URL = (import.meta.env.VITE_API_URL ?? '').replace(/\/$/, '')
@@ -48,4 +50,10 @@ export async function request(path, { method = 'GET', body } = {}) {
     throw galat
   }
   return respons.status === 204 ? null : respons.json()
+}
+
+// Teks galat dari kode API/mock lewat kamus `galat.*`; jatuh ke pesan server lalu pesan umum
+export function teksGalat(t, err) {
+  if (err?.kode) return t(`galat.${err.kode}`, { defaultValue: err.message || t('galat.umum') })
+  return err?.message || t('galat.umum')
 }

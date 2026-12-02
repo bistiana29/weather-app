@@ -207,6 +207,18 @@
   border: 1px solid var(--sorot-garis);
 }
 
+.badge-berhasil {
+  background: var(--berhasil-muda);
+  color: var(--berhasil);
+  border: 1px solid var(--berhasil-garis);
+}
+
+.badge-menunggu {
+  background: var(--menunggu-muda);
+  color: var(--menunggu);
+  border: 1px solid var(--garis);
+}
+
 .badge-berjalan {
   background: var(--biru);
   color: var(--putih);
@@ -232,6 +244,8 @@
 /* Tooltip */
 .tooltip {
   z-index: 1400;
+  max-width: 300px;
+  line-height: 1.45;
   padding: 6px 10px;
   border-radius: 8px;
   background: var(--navy);
@@ -366,57 +380,6 @@
 
 .switch-thumb[data-state='checked'] {
   transform: translateX(29px);
-}
-
-/* Tabs */
-.tabs-list {
-  display: flex;
-  gap: 10px;
-  padding: 6px 4px 10px;
-  overflow-x: auto;
-  scroll-snap-type: x proximity;
-  scrollbar-width: none;
-}
-
-.tabs-list::-webkit-scrollbar {
-  display: none;
-}
-
-.tab-trigger {
-  position: relative;
-  flex-shrink: 0;
-  min-height: var(--target-sentuh);
-  padding: 0 18px;
-  border: 1px solid var(--garis);
-  border-radius: var(--radius-pill);
-  background: var(--permukaan-2);
-  color: var(--teks-sekunder);
-  font-weight: 600;
-  scroll-snap-align: start;
-  transition: color var(--durasi-cepat) var(--easing);
-}
-
-.tab-trigger:hover {
-  color: var(--navy);
-}
-
-.tab-trigger[data-state='active'] {
-  color: var(--putih);
-  border-color: transparent;
-}
-
-.tab-pill {
-  position: absolute;
-  inset: -1px;
-  border-radius: var(--radius-pill);
-  background: var(--biru);
-}
-
-.tab-isi {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
 }
 
 /* Kolom cari */

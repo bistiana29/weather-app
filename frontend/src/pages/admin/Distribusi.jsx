@@ -3,19 +3,18 @@ import { RadioTower, RotateCw, Send, Users } from 'lucide-react'
 import { motion } from 'motion/react'
 import { getGateway, getNotifikasiLog, getPenggunaAdmin, kirimUlangNotifikasi } from '../../api/admin'
 import { MAKS_KELURAHAN_PANTAUAN } from '../../api/pengguna'
-import BadgeStatus from '../../components/admin/BadgeStatus'
-import BarisSkeleton from '../../components/admin/BarisSkeleton'
+import { BadgeStatus, BarisSkeleton } from '../../components/admin/ElemenAdmin'
 import KepalaAdmin from '../../components/admin/KepalaAdmin'
 import Button from '../../components/ui/Button'
 import Card from '../../components/ui/Card'
 import Pesan from '../../components/ui/Pesan'
 import Skeleton from '../../components/ui/Skeleton'
-import { VARIAN_GRID, VARIAN_KARTU } from '../../lib/animasi'
+import { VARIAN_GRID, VARIAN_KARTU } from '../../lib/gaya'
 import { formatPanjang, formatWaktuWib } from '../../lib/tanggal'
 import '../../styles/pages/Admin.css'
 
-// Halaman notifikasi: status gateway, log kiriman 12.00 WIB, kirim ulang, dan daftar pengguna
-export default function Notifikasi() {
+// Halaman distribusi (sementara, didesain ulang di bagian 2): status gateway, log kiriman 12.00 WIB, kirim ulang, pengguna
+export default function Distribusi() {
   const queryClient = useQueryClient()
   const gatewayQ = useQuery({ queryKey: ['admin', 'gateway'], queryFn: getGateway })
   const logQ = useQuery({ queryKey: ['admin', 'notifikasi-log'], queryFn: getNotifikasiLog })
@@ -31,7 +30,7 @@ export default function Notifikasi() {
 
   return (
     <div className="admin">
-      <KepalaAdmin judul="Notifikasi" deskripsi="Pengiriman peringatan WhatsApp pukul 12.00 WIB untuk periode esok hari." />
+      <KepalaAdmin judul="Distribusi" deskripsi="Pengiriman peringatan WhatsApp pukul 12.00 WIB untuk periode esok hari." />
 
       <motion.div className="admin-grid" variants={VARIAN_GRID} initial="awal" animate="tampil">
         <motion.section variants={VARIAN_KARTU} className="span-sepertiga" aria-labelledby="gateway-judul">

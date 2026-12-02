@@ -1,17 +1,18 @@
 import {
+  DISTRIBUSI,
   DRIFT_PARAMETER,
-  EVALUASI_MODEL,
-  GATEWAY,
-  INGESTION_LOG,
+  evaluasiModel,
+  INVENTARIS_KOLOM,
+  JUMLAH_KOLOM_PER_JAM,
+  KELENGKAPAN_7_HARI,
   KELENGKAPAN_HARIAN,
-  MOCK_SEKARANG,
+  KUALITAS_DATA,
   MODEL_REGISTRY,
   NOTIFIKASI_LOG,
   PENGGUNA_ADMIN,
   RIWAYAT_MODEL,
-  RUN_HARIAN,
-  STATUS_DATA_PARAMETER,
-  STATUS_PENGAMBILAN_DATA,
+  SIKLUS_HARIAN,
+  STATUS_SUMBER,
   SUMBER_PRIORITAS,
 } from '../mocks/admin'
 import { KELURAHAN, STASIUN_BMKG } from '../mocks/kelurahan'
@@ -26,22 +27,43 @@ const mock = {
 
 export const PANJANG_ALASAN_MIN = 10
 
-// View status_pengambilan_data
-export function getStatusPengambilan() {
-  if (!PAKAI_MOCK) return request('/admin/status-pengambilan-data')
-  return tundaMock(STATUS_PENGAMBILAN_DATA)
+// Siklus harian terakhir: status, waktu, dan angka kunci tiap tahap
+export function getSiklusHarian() {
+  if (!PAKAI_MOCK) return request('/admin/siklus-harian/terakhir')
+  return tundaMock(SIKLUS_HARIAN)
 }
 
-// View status_data_parameter
-export function getStatusDataParameter() {
-  if (!PAKAI_MOCK) return request('/admin/status-data-parameter')
-  return tundaMock(STATUS_DATA_PARAMETER)
+// Indikator ringkas: kelengkapan data 7 hari, pengguna peringatan aktif, uptime API
+export function getIndikator() {
+  if (!PAKAI_MOCK) return request('/admin/indikator')
+  return tundaMock({
+    kelengkapan_7_hari: KELENGKAPAN_7_HARI,
+    jumlah_kolom: JUMLAH_KOLOM_PER_JAM,
+    pengguna_aktif: PENGGUNA_ADMIN.filter((p) => p.notif_wa).length,
+    uptime_api_30_hari: DISTRIBUSI.situs.uptime_30_hari,
+  })
 }
 
-// Tabel ingestion_log, terbaru di atas
-export function getIngestionLog(limit = 50) {
-  if (!PAKAI_MOCK) return request(`/admin/ingestion-log?limit=${limit}`)
-  return tundaMock(INGESTION_LOG.slice(0, limit))
+// Status pengambilan per sumber beserta baris per jam 24 jam terakhir
+export function getStatusSumber() {
+  if (!PAKAI_MOCK) return request('/admin/status-sumber')
+  return tundaMock(STATUS_SUMBER)
+}
+
+// Kelengkapan per kolom per hari (28 hari terakhir)
+export function getKelengkapanHarian() {
+  if (!PAKAI_MOCK) return request('/admin/kelengkapan-harian?hari=28')
+  return tundaMock(KELENGKAPAN_HARIAN)
+}
+
+export function getKualitasData() {
+  if (!PAKAI_MOCK) return request('/admin/kualitas-data')
+  return tundaMock(KUALITAS_DATA)
+}
+
+export function getInventarisKolom() {
+  if (!PAKAI_MOCK) return request('/admin/inventaris-kolom')
+  return tundaMock(INVENTARIS_KOLOM)
 }
 
 export function getKelurahan() {
@@ -54,46 +76,21 @@ export function getStasiunBmkg() {
   return tundaMock(STASIUN_BMKG)
 }
 
-// Usulan view kelengkapan_harian (14 hari terakhir)
-export function getKelengkapanHarian() {
-  if (!PAKAI_MOCK) return request('/admin/kelengkapan-harian?hari=14')
-  return tundaMock(KELENGKAPAN_HARIAN)
-}
-
-// Usulan tabel run_harian
-export function getRunHarian() {
-  if (!PAKAI_MOCK) return request('/admin/run-harian/terakhir')
-  return tundaMock(RUN_HARIAN)
-}
-
-// Minta backfill; ditolak jika job pipeline lain masih berjalan (sama dengan kunci pipeline.lock)
-export function mintaBackfill({ sumber, mulai, akhir }) {
-  if (!PAKAI_MOCK) return request('/admin/backfill', { method: 'POST', body: { sumber, mulai, akhir } })
-  const berjalan = INGESTION_LOG.find((r) => r.status === 'running')
-  if (berjalan) return tolakMock(`Job pipeline lain masih berjalan (${berjalan.job} #${berjalan.id}). Coba lagi setelah selesai.`, 409)
+// Minta isi ulang data per jam untuk sumber dan rentang tanggal tertentu
+export function mintaIsiUlang({ sumber, mulai, akhir }) {
+  if (!PAKAI_MOCK) return request('/admin/isi-ulang', { method: 'POST', body: { sumber, mulai, akhir } })
   return tundaMock({ diterima: true })
 }
 
-// Unggah CSV observasi harian BMKG untuk satu stasiun
-export async function unggahCsvBmkg({ idWmo, file }) {
-  if (!PAKAI_MOCK) {
-    const teks = await file.text()
-    return request('/admin/observasi-bmkg', { method: 'POST', body: { id_wmo: idWmo, nama_file: file.name, isi: teks } })
-  }
-  const baris = (await file.text()).split(/\r?\n/).filter((b) => b.trim())
-  return tundaMock({ id_wmo: idWmo, nama_file: file.name, kolom: baris[0]?.split(/[;,]/) ?? [], jumlah_baris: Math.max(0, baris.length - 1), diterima_at: MOCK_SEKARANG })
-}
-
-// Usulan tabel model_registry
 export function getModelRegistry() {
   if (!PAKAI_MOCK) return request('/admin/model-registry')
   return tundaMock(mock.registry)
 }
 
-// Usulan tabel evaluasi_model untuk satu parameter
+// RMSE harian 30 hari terakhir untuk satu parameter
 export function getEvaluasiModel(parameter) {
   if (!PAKAI_MOCK) return request(`/admin/evaluasi-model?parameter=${parameter}&hari=30`)
-  return tundaMock(EVALUASI_MODEL)
+  return tundaMock(evaluasiModel(parameter))
 }
 
 export function getDriftParameter() {
@@ -111,21 +108,21 @@ export function getRiwayatModel() {
   return tundaMock(mock.riwayat)
 }
 
-// Promosikan versi staging atau rollback ke versi arsip; versi produksi lama diarsipkan
+// Promosikan versi staging atau rollback ke versi arsip; model aktif lama diarsipkan
 export function ubahTahapModel({ modelId, aksi, alasan, admin }) {
   if (alasan.trim().length < PANJANG_ALASAN_MIN) return Promise.reject(new Error(`Alasan minimal ${PANJANG_ALASAN_MIN} karakter`))
   if (!PAKAI_MOCK) return request(`/admin/model-registry/${modelId}/${aksi}`, { method: 'POST', body: { alasan } })
   const target = mock.registry.find((m) => m.id === modelId)
   const syarat = aksi === 'promosi' ? 'staging' : 'archived'
   if (!target || target.tahap !== syarat) return tolakMock('Versi model tidak bisa diproses', 400)
-  const produksi = mock.registry.find((m) => m.parameter === target.parameter && m.tahap === 'production')
-  if (produksi) produksi.tahap = 'archived'
+  const aktif = mock.registry.find((m) => m.parameter === target.parameter && m.tahap === 'production')
+  if (aktif) aktif.tahap = 'archived'
   target.tahap = 'production'
   mock.riwayat.unshift({
     id: Date.now(),
     parameter: target.parameter,
     aksi,
-    dari_versi: produksi?.versi ?? null,
+    dari_versi: aktif?.versi ?? null,
     ke_versi: target.versi,
     alasan: alasan.trim(),
     admin,
@@ -134,13 +131,12 @@ export function ubahTahapModel({ modelId, aksi, alasan, admin }) {
   return tundaMock(target)
 }
 
-// Usulan status gateway pesan WA
 export function getGateway() {
   if (!PAKAI_MOCK) return request('/admin/gateway')
-  return tundaMock(GATEWAY)
+  return tundaMock(DISTRIBUSI.gateway)
 }
 
-// Usulan tabel notifikasi_log (kiriman terakhir)
+// Log kiriman peringatan 12.00 WIB
 export function getNotifikasiLog() {
   if (!PAKAI_MOCK) return request('/admin/notifikasi-log')
   return tundaMock(mock.notifikasi)
@@ -154,7 +150,7 @@ export function kirimUlangNotifikasi(id) {
   return tundaMock(baris)
 }
 
-// Usulan tabel pengguna, kolom pribadi sudah tersamar dari server
+// Pengguna peringatan; email dan nomor sudah tersamar dari server
 export function getPenggunaAdmin() {
   if (!PAKAI_MOCK) return request('/admin/pengguna')
   return tundaMock(PENGGUNA_ADMIN)

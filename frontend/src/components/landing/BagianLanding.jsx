@@ -77,7 +77,7 @@ function FragmenLangkah({ kunci, geojson, risikoHujan, besok }) {
 }
 
 // Kartu satu parameter: kepala (ikon, nama, satuan) dengan tautan peta di kanan, lalu kategori Tabel 2.1
-export function KartuParameter({ parameter, besok }) {
+function KartuParameter({ parameter, besok }) {
   const { t } = useTranslation()
   const f = useFormat()
   const Ikon = IKON_PARAMETER[parameter]

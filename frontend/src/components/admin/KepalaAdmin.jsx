@@ -1,21 +1,23 @@
 import { useIsFetching, useQueryClient } from '@tanstack/react-query'
-import { Menu, MoreHorizontal, PanelLeftClose, PanelLeftOpen, RotateCw } from 'lucide-react'
+import { FlaskConical, Menu, MoreHorizontal, PanelLeftClose, PanelLeftOpen, RotateCw } from 'lucide-react'
 import { useMotionValueEvent, useScroll } from 'motion/react'
 import { DropdownMenu } from 'radix-ui'
 import { useState } from 'react'
+import { PAKAI_MOCK } from '../../api/client'
 import { useKonteksLayout } from '../../lib/sidebar'
 import { MEDIA, useMediaQuery } from '../../lib/useMediaQuery'
 import JudulHalaman from '../JudulHalaman'
 import NavbarAtas from '../layout/NavbarAtas'
 import Button from '../ui/Button'
-import '../../styles/components/admin.css'
+import Tooltip from '../ui/Tooltip'
+import '../../styles/pages/Admin.css'
 
 // Ambang gulir dengan histeresis agar subjudul tidak berkedip di sekitar batas
 const GULIR_SUSUT = 24
 const GULIR_BUKA = 4
 
-// Navbar admin yang menempel di atas konten: tombol sidebar, judul (subjudul saat di atas), aksi halaman, garis progres gulir
-export default function KepalaAdmin({ judul, deskripsi, aksi = [] }) {
+// Navbar admin yang menempel di atas konten: tombol sidebar, judul dan status, subjudul saat di atas, aksi halaman, garis progres gulir
+export default function KepalaAdmin({ judul, deskripsi, status, aksi = [] }) {
   const queryClient = useQueryClient()
   const memuat = useIsFetching({ queryKey: ['admin'] }) > 0
   const { sidebar } = useKonteksLayout()
@@ -60,7 +62,10 @@ export default function KepalaAdmin({ judul, deskripsi, aksi = [] }) {
               <IkonToggle size={20} aria-hidden="true" />
             </button>
             <div className="navbar-admin-teks">
-              <h1 title={judul}>{judul}</h1>
+              <div className="navbar-admin-judul">
+                <h1 title={judul}>{judul}</h1>
+                {status}
+              </div>
               {deskripsi && (
                 <div className="navbar-admin-sub" aria-hidden={!diAtas}>
                   <p>{deskripsi}</p>
@@ -71,6 +76,15 @@ export default function KepalaAdmin({ judul, deskripsi, aksi = [] }) {
         }
         kanan={
           <div className="navbar-kanan navbar-admin-aksi">
+            {PAKAI_MOCK && (
+              <Tooltip label="Semua angka di panel ini adalah data contoh, belum dari ETL dan model.">
+                <span className="badge-contoh" tabIndex={0}>
+                  <FlaskConical size={14} aria-hidden="true" />
+                  <span className="badge-contoh-panjang">Data contoh</span>
+                  <span className="badge-contoh-pendek" aria-hidden="true">Contoh</span>
+                </span>
+              </Tooltip>
+            )}
             {aksiTampil.map((a) => (
               <Button key={a.label} ukuran="kecil" variant={a.variant} ikon={a.ikon} className={a.className} disabled={a.disabled} onClick={a.onClick}>
                 {a.label}

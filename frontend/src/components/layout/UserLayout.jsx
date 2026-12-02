@@ -1,10 +1,9 @@
 import { LogOut, Map as IkonPeta, Settings } from 'lucide-react'
 import { motion } from 'motion/react'
 import { useTranslation } from 'react-i18next'
-import { Outlet, useLocation, useNavigate } from 'react-router'
+import { Link, Outlet, useLocation, useNavigate } from 'react-router'
 import { useAuth } from '../../lib/auth'
 import { KonteksLayout, useStatusSidebar } from '../../lib/sidebar'
-import Logo from './Logo'
 import Pesan from '../ui/Pesan'
 import Sidebar from './Sidebar'
 import '../../styles/components/layout.css'
@@ -16,6 +15,22 @@ const ITEMS = [
 
 function inisial(nama = '') {
   return nama.split(' ').slice(0, 2).map((k) => k[0]).join('').toUpperCase()
+}
+
+// Logo aplikasi (LogoOg.svg) beserta nama; teks bisa disembunyikan untuk rail
+function Logo({ to = '/', tampilTeks = true, terang = false }) {
+  const { t } = useTranslation()
+  return (
+    <Link to={to} className={`logo ${terang ? 'logo-terang' : ''}`} aria-label={t('umum.logo.label')}>
+      <img className="logo-tanda" src={`${import.meta.env.BASE_URL}LogoOg.svg`} alt="" width="40" height="40" />
+      {tampilTeks && (
+        <span className="logo-teks">
+          {t('umum.logo.nama')}
+          <span className="logo-sub">{t('umum.logo.sub')}</span>
+        </span>
+      )}
+    </Link>
+  )
 }
 
 // Layout pengguna dengan sidebar

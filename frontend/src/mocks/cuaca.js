@@ -84,7 +84,7 @@ function ringkasSeri(parameter, seri) {
   return { nilai, kategori, jam_mulai: formatJam(kena[0]), jam_selesai: formatJam(kena.at(-1) + 1) }
 }
 
-export function buatRisiko(daftarKode, parameter, tgl) {
+function buatRisiko(daftarKode, parameter, tgl) {
   return Object.fromEntries(daftarKode.map((kode) => [kode, ringkasSeri(parameter, buatSeri(kode, parameter, tgl))]))
 }
 

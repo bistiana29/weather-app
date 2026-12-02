@@ -1,19 +1,26 @@
-import { namaHariPendek } from '../../lib/tanggal'
+import { useEffect, useRef } from 'react'
+import { formatRingkas } from '../../lib/tanggal'
 import Skeleton from '../ui/Skeleton'
+import { Istilah } from './ElemenAdmin'
 import { LABEL_SUMBER } from './label'
-import '../../styles/components/admin.css'
+import '../../styles/pages/Admin.css'
 
+const URUTAN_SUMBER = ['nasa', 'om_cuaca', 'om_prakiraan', 'om_udara']
 const SKALA = [
-  { kelas: 'hm-penuh', label: '100%' },
+  { kelas: 'hm-penuh', label: '100% terisi' },
   { kelas: 'hm-tinggi', label: '90–<100%' },
   { kelas: 'hm-sebagian', label: '1–<90%' },
-  { kelas: 'hm-kosong', label: '0% (semua nilai kosong)' },
-  { kelas: 'hm-tanpa', label: 'Belum ada baris' },
+  { kelas: 'hm-kosong', label: '0%' },
+  { kelas: 'hm-tanpa', label: 'Belum ada' },
 ]
 
+function persenSel(baris) {
+  return (baris.jumlah_terisi / baris.jumlah_baris) * 100
+}
+
 function kelasSel(baris) {
-  if (!baris.jumlah_baris) return 'hm-tanpa'
-  const persen = (baris.jumlah_terisi / baris.jumlah_baris) * 100
+  if (!baris?.jumlah_baris) return 'hm-tanpa'
+  const persen = persenSel(baris)
   if (persen >= 100) return 'hm-penuh'
   if (persen >= 90) return 'hm-tinggi'
   if (persen > 0) return 'hm-sebagian'
@@ -21,71 +28,84 @@ function kelasSel(baris) {
 }
 
 function teksSel(baris) {
-  if (!baris.jumlah_baris) return 'belum ada baris'
-  return `${((baris.jumlah_terisi / baris.jumlah_baris) * 100).toLocaleString('id-ID', { maximumFractionDigits: 1 })}% terisi`
+  if (!baris?.jumlah_baris) return 'belum diambil'
+  const jam = Math.round(baris.jumlah_baris / 153)
+  const hilang = Math.round((baris.jumlah_baris - baris.jumlah_terisi) / 153)
+  const persen = persenSel(baris).toLocaleString('id-ID', { maximumFractionDigits: 1 })
+  return hilang ? `${persen}% terisi, ${hilang} dari ${jam} jam kosong` : `lengkap, ${jam} jam`
 }
 
-// Heatmap kelengkapan data per parameter dan tanggal untuk tiap sumber
+// Heatmap kelengkapan per kolom (dikelompokkan per sumber) dan tanggal WIB
 export default function HeatmapKelengkapan({ data, memuat }) {
-  const tanggal = [...new Set((data ?? []).map((d) => d.tanggal))]
-  const perSumber = Object.keys(LABEL_SUMBER).map((sumber) => {
-    const baris = (data ?? []).filter((d) => d.sumber === sumber)
-    const parameter = [...new Set(baris.map((d) => d.parameter))]
-    return { sumber, parameter, sel: (p, t) => baris.find((d) => d.parameter === p && d.tanggal === t) }
-  })
+  const gulirRef = useRef(null)
+
+  // Di layar sempit, mulai dari tanggal terbaru (paling kanan)
+  useEffect(() => {
+    if (gulirRef.current) gulirRef.current.scrollLeft = gulirRef.current.scrollWidth
+  }, [memuat])
 
   if (memuat) {
     return (
       <div className="heatmap" aria-hidden="true">
-        {Object.keys(LABEL_SUMBER).map((s) => (
-          <div key={s} className="heatmap-blok">
-            <Skeleton width={120} height={18} />
-            <Skeleton height={s === 'nasa' ? 168 : 216} radius={12} />
-          </div>
-        ))}
+        <Skeleton height={20} width="70%" />
+        <Skeleton height={420} radius={12} />
       </div>
     )
   }
 
+  const tanggal = [...new Set(data.map((d) => d.tanggal))]
+  const hariIni = tanggal.at(-1)
+  const grup = URUTAN_SUMBER.map((sumber) => ({
+    sumber,
+    kolom: [...new Set(data.filter((d) => d.sumber === sumber).map((d) => d.kolom))],
+  })).filter((g) => g.kolom.length)
+  // Label tanggal: tanggal pertama dan awal bulan memuat nama bulan
+  const labelTanggal = (t, i) => (i === 0 || t.endsWith('-01') || t === hariIni ? formatRingkas(t) : Number(t.slice(8)))
+  const satuan = (sumber, kolom) => data.find((d) => d.sumber === sumber && d.kolom === kolom)?.satuan
+  const sel = (sumber, kolom, t) => data.find((d) => d.sumber === sumber && d.kolom === kolom && d.tanggal === t)
+
   return (
     <div className="heatmap">
-      {perSumber.map(({ sumber, parameter, sel }) => (
-        <div key={sumber} className="heatmap-blok">
-          <h3 className="heatmap-judul">{LABEL_SUMBER[sumber]}</h3>
-          <div className="gulir-horizontal">
-            <table className="heatmap-tabel">
-              <caption className="sr-only">Kelengkapan data hourly {LABEL_SUMBER[sumber]} per hari</caption>
-              <thead>
-                <tr>
-                  <th scope="col" className="heatmap-param">Parameter</th>
-                  {tanggal.map((t) => (
-                    <th key={t} scope="col" className="heatmap-tgl">
-                      <span>{namaHariPendek(t)}</span>
-                      {Number(t.slice(8))}
-                    </th>
-                  ))}
+      <div className="gulir-horizontal" ref={gulirRef}>
+        <table className="heatmap-tabel">
+          <caption className="sr-only">Kelengkapan data per jam 153 kelurahan per kolom dan tanggal</caption>
+          <thead>
+            <tr>
+              <th scope="col" className="heatmap-param heatmap-kepala">Parameter</th>
+              {tanggal.map((t, i) => (
+                <th key={t} scope="col" className={`heatmap-tgl ${t === hariIni ? 'hari-ini' : ''}`}>
+                  {labelTanggal(t, i)}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          {grup.map(({ sumber, kolom }) => (
+            <tbody key={sumber}>
+              <tr>
+                <th scope="colgroup" colSpan={tanggal.length + 1} className="heatmap-grup">
+                  <span>{LABEL_SUMBER[sumber]}</span>
+                </th>
+              </tr>
+              {kolom.map((k) => (
+                <tr key={k}>
+                  <th scope="row" className="heatmap-param">
+                    {k === 'DPD' ? <Istilah kata="DPD" /> : k} ({satuan(sumber, k)})
+                  </th>
+                  {tanggal.map((t) => {
+                    const baris = sel(sumber, k, t)
+                    return (
+                      <td key={t} className={`heatmap-sel ${kelasSel(baris)}`} title={`${k}, ${t}: ${teksSel(baris)}`}>
+                        <span className="sr-only">{teksSel(baris)}</span>
+                      </td>
+                    )
+                  })}
                 </tr>
-              </thead>
-              <tbody>
-                {parameter.map((p) => (
-                  <tr key={p}>
-                    <th scope="row" className="heatmap-param">{p}</th>
-                    {tanggal.map((t) => {
-                      const baris = sel(p, t)
-                      return (
-                        <td key={t} className={`heatmap-sel ${kelasSel(baris)}`} title={`${p}, ${t}: ${teksSel(baris)}`}>
-                          <span className="sr-only">{teksSel(baris)}</span>
-                        </td>
-                      )
-                    })}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      ))}
-      <ul className="heatmap-legenda" aria-label="Legenda kelengkapan">
+              ))}
+            </tbody>
+          ))}
+        </table>
+      </div>
+      <ul className="heatmap-legenda" aria-label="Legenda persen data terisi">
         {SKALA.map((s) => (
           <li key={s.kelas}>
             <span className={`heatmap-sel ${s.kelas}`} aria-hidden="true" />

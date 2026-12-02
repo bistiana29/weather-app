@@ -40,6 +40,16 @@
 
   --navy-gelap: #12284a;
 
+  /* Warna status admin: hanya untuk status, selalu disertai ikon dan teks */
+  --berhasil: #1e6b3d;
+  --berhasil-muda: #e6f4ea;
+  --berhasil-garis: #b4dcc0;
+  --peringatan: #8a5300;
+  --peringatan-muda: #fdf1d0;
+  --peringatan-jalur: #b06f00;
+  --menunggu: #5f6f82;
+  --menunggu-muda: #eef2f6;
+
   /* Warna data (terpisah dari brand) */
   --data-0: #f3f4f1;
   --data-1: #fde9a8;

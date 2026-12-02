@@ -1,4 +1,4 @@
-import { BrainCircuit, Database, Globe, LayoutDashboard, LogOut, Send } from 'lucide-react'
+import { BrainCircuit, Database, Globe, LayoutDashboard, LogOut, ScrollText, Send } from 'lucide-react'
 import { motion } from 'motion/react'
 import { useEffect } from 'react'
 import { I18nextProvider } from 'react-i18next'
@@ -11,10 +11,11 @@ import Sidebar from './Sidebar'
 import '../../styles/components/layout.css'
 
 const ITEMS = [
-  { to: '/admin', end: true, label: 'Dashboard', ikon: LayoutDashboard },
-  { to: '/admin/data', label: 'Data (ETL)', labelPendek: 'Data', ikon: Database },
-  { to: '/admin/model', label: 'Model / MLOps', labelPendek: 'Model', ikon: BrainCircuit },
-  { to: '/admin/notifications', label: 'Notifikasi', ikon: Send },
+  { to: '/admin', end: true, label: 'Ringkasan', ikon: LayoutDashboard },
+  { to: '/admin/data', label: 'Data', ikon: Database },
+  { to: '/admin/model', label: 'Model', ikon: BrainCircuit },
+  { to: '/admin/distribution', label: 'Distribusi', ikon: Send },
+  { to: '/admin/logs', label: 'Log', ikon: ScrollText },
 ]
 
 // Judul panel admin di kepala sidebar
@@ -22,7 +23,16 @@ function JudulAdmin({ ciut }) {
   return (
     <div className="judul-admin">
       <img className="logo-tanda" src={`${import.meta.env.BASE_URL}LogoOg.svg`} alt="" width="40" height="40" />
-      <span className={ciut ? 'sr-only' : 'judul-admin-teks'}>Panel Admin</span>
+      {!ciut && (
+        <img
+          className="judul-admin-wordmark"
+          src={`${import.meta.env.BASE_URL}WordmarkOg-MonoWhite.svg`}
+          alt=""
+          width="107"
+          height="32"
+        />
+      )}
+      <span className="sr-only">Panel Admin</span>
     </div>
   )
 }

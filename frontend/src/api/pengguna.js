@@ -1,5 +1,4 @@
-import { AKUN_CONTOH } from '../mocks/akun'
-import { PENGATURAN_AWAL_CONTOH } from '../mocks/pengguna'
+import { AKUN_CONTOH, PENGATURAN_AWAL_CONTOH } from '../mocks/akun'
 import { KUNCI_SESI, PAKAI_MOCK, request, tolakMock, tundaMock } from './client'
 
 export const MAKS_KELURAHAN_PANTAUAN = 3

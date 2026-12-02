@@ -462,10 +462,6 @@
   font-size: 14px;
 }
 
-.fokus-periode {
-  color: var(--navy);
-}
-
 /* Tombol tutup pilihan kelurahan: kotak lembut di pojok kartu */
 .fokus-tutup {
   border: 1px solid var(--garis);

@@ -6,7 +6,7 @@ export const WARNA_DATA = {
   ekstrem: '#C21F3A',
 }
 
-export const TIDAK_EKSTREM = 'Tidak Ekstrem'
+const TIDAK_EKSTREM = 'Tidak Ekstrem'
 
 // Semua angka ambang Tabel 2.1 (BMKG) hanya ditulis di sini
 export const AMBANG = {
@@ -78,10 +78,6 @@ export const DAFTAR_PARAMETER = Object.values(PARAMETER)
 // Parameter yang punya kategori Tabel 2.1 dan tampil di Peta Risiko (urutan opsi dan kartu)
 export const PARAMETER_PETA = ['hujan', 'suhu', 'angin', 'jarak-pandang']
 
-export function parameterValid(slug) {
-  return Object.hasOwn(PARAMETER, slug)
-}
-
 // Ubah slug URL berbahasa Inggris (mis. "rain") ke slug parameter peta internal (mis. "hujan")
 export function parameterDariUrl(slugUrl) {
   return PARAMETER_PETA.find((p) => PARAMETER[p].slugUrl === slugUrl) ?? null
@@ -120,12 +116,6 @@ export function batasEkstrem(parameter, { normal } = {}) {
   if (parameter === 'angin') return { nilai: A.anginKencangKmj, arah: 'atas' }
   if (parameter === 'jarak-pandang') return { nilai: A.jarakPandangM, arah: 'bawah' }
   return null
-}
-
-// Apakah nilai melewati batas ekstrem (jam ekstrem di grafik per jam)
-export function melewatiBatas(nilai, batas) {
-  if (!batas) return false
-  return batas.arah === 'bawah' ? nilai < batas.nilai : nilai >= batas.nilai
 }
 
 // Tentukan kategori dari nilai (suhu butuh nilai normal setempat)
@@ -196,7 +186,7 @@ export function masukPeringatan(parameter, kategori) {
 }
 
 // Hitung jumlah kelurahan per jenis kejadian dari data risiko satu parameter
-export function hitungKejadian(parameter, risiko) {
+function hitungKejadian(parameter, risiko) {
   return Object.values(risiko ?? {}).filter((d) => masukPeringatan(parameter, d.kategori)).length
 }
 

@@ -5,7 +5,7 @@ export const LEBAR_MIN = 220
 export const LEBAR_MAX = 320
 const LEBAR_AWAL = 256
 
-export function batasiLebar(lebar) {
+function batasiLebar(lebar) {
   return Math.min(LEBAR_MAX, Math.max(LEBAR_MIN, lebar))
 }
 

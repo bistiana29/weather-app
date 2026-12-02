@@ -14,7 +14,7 @@ import {
   PencarianKelurahan,
   TentangGrid,
 } from '../components/landing/BagianLanding'
-import { VARIAN_GRID, VARIAN_KARTU } from '../lib/animasi'
+import { VARIAN_GRID, VARIAN_KARTU } from '../lib/gaya'
 import { useFormat } from '../lib/format'
 import { JENIS_KEJADIAN, urlPeta } from '../lib/kategori'
 import { useDataLanding } from '../lib/landing'

@@ -6,7 +6,7 @@ import KartuAuth from '../components/layout/KartuAuth'
 import Button from '../components/ui/Button'
 import Pesan from '../components/ui/Pesan'
 import TextField from '../components/ui/TextField'
-import { teksGalat } from '../lib/galat'
+import { teksGalat } from '../api/client'
 import { cekPassword, PANJANG_PASSWORD_MIN } from '../lib/validasi'
 import JudulHalaman from '../components/JudulHalaman'
 

@@ -1,14 +1,16 @@
 import L from 'leaflet'
-import { Hand, Minus, Plus } from 'lucide-react'
+import { ArrowRight, ChevronDown, Clock, Hand, Minus, Plus, X } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { GeoJSON, MapContainer, TileLayer, useMap, useMapEvents } from 'react-leaflet'
-import { MEDIA_HOVER, MEDIA_SENTUH, useMediaQuery } from '../../lib/useMediaQuery'
-import { risikoParameter, warnaRisiko } from '../../lib/kategori'
-import { WARNA } from '../../lib/warna'
+import { useFormat } from '../../lib/format'
+import { WARNA } from '../../lib/gaya'
+import { PARAMETER, risikoParameter, warnaKategori, warnaRisiko } from '../../lib/kategori'
+import { MEDIA, MEDIA_HOVER, MEDIA_SENTUH, useMediaQuery } from '../../lib/useMediaQuery'
+import Badge from '../ui/Badge'
+import Button from '../ui/Button'
+import Skeleton from '../ui/Skeleton'
 import Tooltip from '../ui/Tooltip'
-import InfoKelurahan from './InfoKelurahan'
-import Legend from './Legend'
 import '../../styles/components/peta.css'
 
 const BATAS_TERPILIH = { color: WARNA.navy, weight: 3.5 }
@@ -136,6 +138,134 @@ function KartuInfoPeta({ info, properti, data, urutan, memuat, onTutup, onLihat 
         onTutup={onTutup}
         onLihat={onLihat}
       />
+    </div>
+  )
+}
+
+// Isi pop-up kelurahan: satu baris per parameter tercentang (pewarna di urutan pertama), masing-masing dengan periode jam kejadiannya sendiri
+function InfoKelurahan({ properti, data, urutan, memuat, modeTap, onTutup, onLihat }) {
+  const { t } = useTranslation()
+  const f = useFormat()
+  const judulId = `info-${properti.kode_kel}`
+  const adaPeriode = urutan.some((slug) => data?.[PARAMETER[slug].slugUrl]?.jam_mulai)
+
+  return (
+    <section className="info-kelurahan" role={modeTap ? 'dialog' : 'tooltip'} aria-labelledby={judulId}>
+      <div className="info-kepala">
+        <div>
+          <p id={judulId} className="info-nama">{t('peta.kel', { nama: properti.kelurahan })}</p>
+          <p className="info-kecamatan">{t('peta.kec', { nama: properti.kecamatan })}</p>
+        </div>
+        {modeTap && (
+          <button type="button" className="tombol-ikon info-tutup" aria-label={t('peta.info.tutup')} onClick={onTutup}>
+            <X size={18} aria-hidden="true" />
+          </button>
+        )}
+      </div>
+
+      {memuat || !data ? (
+        <p className="teks-sekunder info-memuat">{t('umum.memuat')}</p>
+      ) : (
+        <>
+          <dl className="info-baris">
+            {urutan.map((slug) => {
+              const isi = data[PARAMETER[slug].slugUrl]
+              return (
+                <div key={slug} className="info-param">
+                  <dt>{f.parameterLabel(slug)}</dt>
+                  <dd className="info-param-isi">
+                    <span className="info-param-nilai">{f.nilaiLengkap(slug, isi?.nilai)}</span>
+                    <Badge warna={warnaKategori(slug, isi?.kategori)}>{f.kategori(slug, isi?.kategori)}</Badge>
+                    {isi?.jam_mulai && (
+                      <span className="info-param-periode">
+                        <Clock size={13} aria-hidden="true" />
+                        <span className="sr-only">{t('peta.info.waktu')}:</span>
+                        {f.periode(isi.jam_mulai, isi.jam_selesai)}
+                      </span>
+                    )}
+                  </dd>
+                </div>
+              )
+            })}
+          </dl>
+          {!adaPeriode && <p className="info-tanpa-periode">{t('peta.tanpaPeriode')}</p>}
+        </>
+      )}
+
+      {modeTap && (
+        <Button ukuran="kecil" ikonKanan={ArrowRight} onClick={onLihat} className="info-tombol">
+          {t('peta.info.lihat')}
+        </Button>
+      )}
+    </section>
+  )
+}
+
+// Kartu legenda di pojok peta (bisa dilipat di bawah 1280 px): pilihan "Warnai peta" (parameter tercentang) dan kategori parameter pewarna
+function Legend({ parameter, opsi, onWarnai, memuat = false }) {
+  const { t } = useTranslation()
+  const f = useFormat()
+  const lipat = !useMediaQuery(MEDIA.desktop)
+  const [terbuka, setTerbuka] = useState(false)
+  const konfig = PARAMETER[parameter]
+  const judul = (
+    <span>
+      {f.parameterJudul(parameter)} <span className="legend-satuan">({t(`satuan.${parameter}`)})</span>
+    </span>
+  )
+
+  return (
+    <div className={`legend ${lipat ? 'bisa-lipat' : ''} ${!lipat || terbuka ? 'terbuka' : ''}`}>
+      {lipat ? (
+        <button type="button" className="legend-judul" aria-expanded={terbuka} onClick={() => setTerbuka((v) => !v)}>
+          {judul}
+          <ChevronDown size={16} aria-hidden="true" className="legend-panah" />
+        </button>
+      ) : (
+        <p className="legend-judul">{judul}</p>
+      )}
+
+      <div className="legend-isi">
+        {opsi.length > 1 && (
+          <div className="legend-warnai" role="radiogroup" aria-label={t('peta.legend.warnai')}>
+            <span className="legend-warnai-label">{t('peta.legend.warnai')}</span>
+            <div className="legend-warnai-opsi">
+              {opsi.map((slug) => (
+                <button
+                  key={slug}
+                  type="button"
+                  role="radio"
+                  aria-checked={slug === parameter}
+                  className="legend-warnai-tombol"
+                  onClick={() => onWarnai(slug)}
+                >
+                  {f.parameterLabel(slug)}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {memuat ? (
+          <div className="legend-daftar" aria-hidden="true">
+            {konfig.kategori.map((k) => (
+              <Skeleton key={k.label} height={18} width="80%" />
+            ))}
+          </div>
+        ) : (
+          <ul className="legend-daftar">
+            {konfig.kategori.map((k) => (
+              <li key={k.label}>
+                <span className="legend-warna" style={{ background: k.warna }} aria-hidden="true" />
+                <span>
+                  {f.kategori(parameter, k.label)}
+                  <span className="legend-rentang"> · {f.rentang(k.rentang)}</span>
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
     </div>
   )
 }

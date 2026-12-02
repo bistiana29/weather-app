@@ -16,3 +16,14 @@ export const WARNA = {
 
 // Gaya label sumbu grafik (12 px agar tetap terbaca)
 export const SUMBU_GRAFIK = { fontSize: 13, fill: WARNA.teksSekunder }
+
+// Varian motion untuk grid kartu yang muncul berurutan
+export const VARIAN_GRID = {
+  awal: {},
+  tampil: { transition: { staggerChildren: 0.05 } },
+}
+
+export const VARIAN_KARTU = {
+  awal: { opacity: 0, y: 12 },
+  tampil: { opacity: 1, y: 0, transition: { duration: 0.3, ease: [0.22, 1, 0.36, 1] } },
+}

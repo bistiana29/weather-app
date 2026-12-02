@@ -82,7 +82,6 @@
   gap: 12px;
 }
 
-.navbar-nav,
 .navbar-bagian {
   display: flex;
   align-items: center;
@@ -181,11 +180,6 @@
   }
 }
 
-.navbar-daftar {
-  margin-left: 8px;
-  min-height: var(--target-sentuh);
-}
-
 .layout-publik-main {
   flex: 1;
   width: 100%;
@@ -202,10 +196,6 @@
 @media (max-width: 767px) {
   .navbar-isi {
     padding: 0 16px;
-  }
-
-  .navbar-nav {
-    display: none;
   }
 
   .layout-publik-main {
@@ -464,14 +454,13 @@
   min-height: var(--target-sentuh);
 }
 
-.judul-admin-teks {
-  font-family: var(--font-heading);
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  font-size: 14px;
-  color: var(--putih);
-  white-space: nowrap;
+.judul-admin-wordmark {
+  display: block;
+  width: auto;
+  height: 32px;
+  max-width: 100%;
+  min-width: 0;
+  object-fit: contain;
 }
 
 /* Sidebar versi mobile */
@@ -725,7 +714,6 @@
   font-size: var(--fs-kecil);
   margin-bottom: -6px;
 }
-
 
 /* Pemilih bahasa di pojok kanan atas halaman autentikasi */
 .halaman-mandiri {

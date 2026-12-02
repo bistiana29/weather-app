@@ -3,22 +3,22 @@ import { ArrowUpCircle, BrainCircuit, History, LineChart as IkonGrafik, RotateCc
 import { motion } from 'motion/react'
 import { useState } from 'react'
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, XAxis, YAxis } from 'recharts'
-import { getDriftParameter, getEvaluasiModel, getModelRegistry, getRiwayatModel, getSumberPrioritas } from '../../api/admin'
-import BadgeStatus from '../../components/admin/BadgeStatus'
-import BarisSkeleton from '../../components/admin/BarisSkeleton'
-import DialogAksiModel from '../../components/admin/DialogAksiModel'
+import { getDriftParameter, getEvaluasiModel, getModelRegistry, getRiwayatModel, getSumberPrioritas, PANJANG_ALASAN_MIN, ubahTahapModel } from '../../api/admin'
+import { BadgeStatus, BarisSkeleton } from '../../components/admin/ElemenAdmin'
 import KepalaAdmin from '../../components/admin/KepalaAdmin'
 import { LABEL_SUMBER } from '../../components/admin/label'
 import Button from '../../components/ui/Button'
 import Card from '../../components/ui/Card'
+import Dialog, { DialogClose } from '../../components/ui/Dialog'
 import Pesan from '../../components/ui/Pesan'
 import Select from '../../components/ui/Select'
 import Skeleton from '../../components/ui/Skeleton'
-import { VARIAN_GRID, VARIAN_KARTU } from '../../lib/animasi'
+import TextField from '../../components/ui/TextField'
+import { SUMBU_GRAFIK, VARIAN_GRID, VARIAN_KARTU, WARNA } from '../../lib/gaya'
+import { useAuth } from '../../lib/auth'
 import { useFormat } from '../../lib/format'
 import { DAFTAR_PARAMETER } from '../../lib/kategori'
 import { formatRingkas, formatWaktuWib } from '../../lib/tanggal'
-import { SUMBU_GRAFIK, WARNA } from '../../lib/warna'
 import '../../styles/components/peta.css'
 import '../../styles/pages/Admin.css'
 
@@ -50,6 +50,60 @@ function GrafikEvaluasi({ data, memuat }) {
         {!adaNilai && <p className="grafik-evaluasi-kosong">Metrik evaluasi belum tersedia {METRIK_KOSONG}</p>}
       </div>
     </figure>
+  )
+}
+
+// Dialog konfirmasi promosi atau rollback model dengan alasan wajib
+function DialogAksiModel({ aksi, model, produksi, onTutup, onBerhasil }) {
+  const f = useFormat()
+  const { pengguna } = useAuth()
+  const [alasan, setAlasan] = useState('')
+  const [galat, setGalat] = useState('')
+  const [memproses, setMemproses] = useState(false)
+  const promosi = aksi === 'promosi'
+  const namaModel = model ? `${model.jenis_model} ${model.versi}` : ''
+  const parameter = model ? f.parameterJudul(model.parameter).toLowerCase() : ''
+
+  async function kirim(e) {
+    e.preventDefault()
+    if (alasan.trim().length < PANJANG_ALASAN_MIN) return setGalat(`Alasan wajib diisi, minimal ${PANJANG_ALASAN_MIN} karakter`)
+    setGalat('')
+    setMemproses(true)
+    try {
+      await ubahTahapModel({ modelId: model.id, aksi, alasan, admin: pengguna?.email })
+      onBerhasil(`${namaModel} sekarang menjadi model produksi ${parameter}.`)
+    } catch (err) {
+      setGalat(err.message)
+      setMemproses(false)
+    }
+  }
+
+  return (
+    <Dialog
+      open={Boolean(model)}
+      onOpenChange={(buka) => !buka && onTutup()}
+      judul={promosi ? `Promosikan ${namaModel}?` : `Rollback ke ${namaModel}?`}
+      deskripsi={`Model ${parameter} yang aktif saat ini${produksi ? ` (${produksi.jenis_model} ${produksi.versi})` : ''} akan diarsipkan. Prediksi berikutnya pukul 12.00 WIB memakai ${namaModel}.`}
+    >
+      {galat && <Pesan nada="galat">{galat}</Pesan>}
+      <form className="dialog-form" onSubmit={kirim} noValidate>
+        <TextField
+          label="Alasan"
+          baris={3}
+          value={alasan}
+          onChange={(e) => setAlasan(e.target.value)}
+          bantuan={`Wajib, minimal ${PANJANG_ALASAN_MIN} karakter. Dicatat di riwayat model.`}
+        />
+        <div className="dialog-aksi">
+          <DialogClose asChild>
+            <Button variant="sekunder">Batal</Button>
+          </DialogClose>
+          <Button type="submit" variant={promosi ? 'utama' : 'bahaya'} disabled={memproses}>
+            {memproses ? 'Memproses…' : promosi ? 'Promosikan' : 'Rollback'}
+          </Button>
+        </div>
+      </form>
+    </Dialog>
   )
 }
 

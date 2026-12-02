@@ -13,8 +13,7 @@ import { AuthProvider } from './lib/auth'
 import Daftar from './pages/Daftar'
 import Landing from './pages/Landing'
 import LupaPassword from './pages/LupaPassword'
-import Login from './pages/Login'
-import LoginAdmin from './pages/LoginAdmin'
+import Login, { LoginAdmin } from './pages/Login'
 import Pengaturan from './pages/Pengaturan'
 import ResetPassword from './pages/ResetPassword'
 import TidakDitemukan from './pages/TidakDitemukan'
@@ -92,10 +91,12 @@ const router = createBrowserRouter([
         path: 'admin',
         element: <AdminLayout />,
         children: [
-          { index: true, lazy: () => import('./pages/admin/Dashboard').then(halaman) },
+          { index: true, lazy: () => import('./pages/admin/Ringkasan').then(halaman) },
           { path: 'data', lazy: () => import('./pages/admin/Data').then(halaman) },
           { path: 'model', lazy: () => import('./pages/admin/Model').then(halaman) },
-          { path: 'notifications', lazy: () => import('./pages/admin/Notifikasi').then(halaman) },
+          { path: 'distribution', lazy: () => import('./pages/admin/Distribusi').then(halaman) },
+          { path: 'logs', lazy: () => import('./pages/admin/Log').then(halaman) },
+          { path: 'notifications', element: <Navigate to="/admin/distribution" replace /> },
         ],
       },
     ],

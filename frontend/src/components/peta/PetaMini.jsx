@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import { warnaRisiko } from '../../lib/kategori'
-import { WARNA } from '../../lib/warna'
+import { WARNA } from '../../lib/gaya'
 import '../../styles/components/peta.css'
 
 const LEBAR = 400

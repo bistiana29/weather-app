@@ -1,177 +1,244 @@
 import { KELURAHAN } from './kelurahan'
 
-// Data contoh halaman admin. Bentuk status_data_parameter, status_pengambilan_data, dan ingestion_log
-// mengikuti etl/schema.sql; bentuk lain adalah usulan tabel. Semua waktu dalam WIB (+07:00).
+// Data contoh panel admin untuk siklus harian Rabu, 2 Des 2026. Satu sumber angka untuk semua halaman admin.
+// Semua waktu dalam WIB (+07:00).
 
-export const MOCK_SEKARANG = '2026-11-13T13:10:00+07:00'
-const DATA_MULAI = '2022-01-01T00:00:00+07:00'
-const BACKFILL_AKHIR = '2026-11-11T23:00:00+07:00'
-const NASA_TERAKHIR = '2026-11-09T07:00:00+07:00'
-const STASIUN_MULAI = '2024-06-14T00:00:00+07:00'
-const STASIUN_AKHIR = '2026-06-15T00:00:00+07:00'
+const TANGGAL_RUN = '2026-12-02'
+const TANGGAL_PRAKIRAAN = '2026-12-03'
 const JUMLAH_KELURAHAN = KELURAHAN.length
-const JAM_HOURLY = 42624
-const HARI_STASIUN = 732
+const JAM_HARI_INI = 13
+const wib = (tanggal, jam) => `${tanggal}T${jam}:00+07:00`
+const hariIni = (jam) => wib(TANGGAL_RUN, jam)
 
-// Baris view status_data_parameter dengan persen_kosong konsisten terhadap jumlah_terisi
-function barisParameter(sumber, granularitas, parameter, mulai, akhir, jumlahBaris, persenKosong) {
-  const jumlahTerisi = Math.round(jumlahBaris * (1 - persenKosong / 100))
-  return {
-    sumber,
-    granularitas,
-    parameter,
-    data_mulai: mulai,
-    data_terakhir: akhir,
-    jumlah_baris: jumlahBaris,
-    jumlah_terisi: jumlahTerisi,
-    persen_kosong: Math.round(((jumlahBaris - jumlahTerisi) / jumlahBaris) * 10000) / 100,
-  }
+// Jam (0–23) run per jam yang berhasil dan gagal dalam 24 jam terakhir (13.00 kemarin s.d. 12.00 hari ini)
+const URUTAN_JAM = Array.from({ length: 24 }, (_, i) => (13 + i) % 24)
+function batangPerJam({ berhasil, gagal = [], baris }) {
+  return URUTAN_JAM.map((jam) => ({
+    jam: `${String(jam).padStart(2, '0')}.07`,
+    baris: berhasil.includes(jam) ? (typeof baris === 'function' ? baris(jam) : baris) : 0,
+    gagal: gagal.includes(jam),
+  }))
 }
 
-const BARIS_HOURLY = JAM_HOURLY * JUMLAH_KELURAHAN
-const BARIS_STASIUN = HARI_STASIUN * 3
+const SEMUA_JAM = URUTAN_JAM
+// Open-Meteo diambil bila ≥ 2,5 jam sejak run berhasil terakhir, sehingga tiap run membawa 3 jam data
+const TIAP_3_JAM = (mulai) => URUTAN_JAM.filter((j) => (j - mulai + 24) % 3 === 0)
 
-export const STATUS_DATA_PARAMETER = [
-  ...['T2M (°C)', 'WS2M (m/s)', 'WD2M (°)', 'PRECTOTCORR (mm/jam)', 'RH2M (%)', 'PS (kPa)'].map((p) =>
-    barisParameter('nasa', 'hourly', p, DATA_MULAI, NASA_TERAKHIR, BARIS_HOURLY, 0.15),
-  ),
-  ...['T2M (°C)', 'T2M_MAX (°C)', 'T2M_MIN (°C)', 'WS2M (m/s)', 'WS2M_MAX (m/s)', 'WD2M (°)', 'PRECTOTCORR (mm/hari)', 'RH2M (%)'].map((p) =>
-    barisParameter('nasa', 'daily_stasiun', p, STASIUN_MULAI, STASIUN_AKHIR, BARIS_STASIUN, 0),
-  ),
-  ...[
-    ['temperature_2m (°C)', 0],
-    ['wind_speed_10m (kn)', 0],
-    ['wind_direction_10m (°)', 0],
-    ['relative_humidity_2m (%)', 0],
-    ['precipitation (mm)', 0],
-    ['sunshine_duration (s)', 0],
-    ['surface_pressure (hPa)', 0],
-    ['visibility (m)', 1.37],
-  ].map(([p, kosong]) => barisParameter('openmeteo', 'hourly', p, DATA_MULAI, BACKFILL_AKHIR, BARIS_HOURLY, kosong)),
-  ...[
-    'temperature_2m_mean (°C)',
-    'temperature_2m_max (°C)',
-    'temperature_2m_min (°C)',
-    'wind_speed_10m_mean (kn)',
-    'wind_speed_10m_max (kn)',
-    'wind_direction_10m_dominant (°)',
-    'precipitation_sum (mm)',
-    'relative_humidity_2m_mean (%)',
-    'sunshine_duration (s)',
-  ].map((p) => barisParameter('openmeteo', 'daily_stasiun', p, STASIUN_MULAI, STASIUN_AKHIR, BARIS_STASIUN, 0)),
-]
-
-export const STATUS_PENGAMBILAN_DATA = [
+// Status pengambilan tiap sumber, dengan batang baris per jam (atau per hari untuk BMKG)
+export const STATUS_SUMBER = [
   {
     sumber: 'nasa',
-    granularitas: 'hourly',
-    run_sukses_terakhir_wib: '2026-11-13T12:58:41+07:00',
-    data_terbaru_wib: NASA_TERAKHIR,
-    run_gagal_24_jam_terakhir: 0,
-    persen_null_7_hari: 48.5,
+    status: 'berhasil',
+    run_berhasil_terakhir: hariIni('12:07'),
+    data_terbaru: hariIni('12:00'),
+    gagal_24_jam: 0,
+    satuan_batang: 'baris per jam',
+    batang: batangPerJam({ berhasil: SEMUA_JAM, baris: JUMLAH_KELURAHAN }),
   },
   {
-    sumber: 'openmeteo',
-    granularitas: 'hourly',
-    run_sukses_terakhir_wib: '2026-11-13T12:57:03+07:00',
-    data_terbaru_wib: BACKFILL_AKHIR,
-    run_gagal_24_jam_terakhir: 2,
-    persen_null_7_hari: 0,
+    sumber: 'om_cuaca',
+    status: 'berhasil',
+    run_berhasil_terakhir: hariIni('10:07'),
+    data_terbaru: hariIni('10:00'),
+    gagal_24_jam: 0,
+    satuan_batang: 'baris per jam',
+    batang: batangPerJam({ berhasil: TIAP_3_JAM(10), baris: JUMLAH_KELURAHAN * 3 }),
+  },
+  {
+    sumber: 'om_prakiraan',
+    status: 'peringatan',
+    run_berhasil_terakhir: hariIni('12:07'),
+    data_terbaru: hariIni('12:00'),
+    gagal_24_jam: 2,
+    pesan: 'HTTP 429 (kuota terlampaui) pada run 10.07 dan 11.07',
+    satuan_batang: 'baris per jam',
+    batang: batangPerJam({ berhasil: [...TIAP_3_JAM(7).filter((j) => j !== 10), 12], gagal: [10, 11], baris: (j) => (j === 12 ? JUMLAH_KELURAHAN * 5 : JUMLAH_KELURAHAN * 3) }),
+  },
+  {
+    sumber: 'om_udara',
+    status: 'berhasil',
+    run_berhasil_terakhir: hariIni('11:07'),
+    data_terbaru: hariIni('11:00'),
+    gagal_24_jam: 0,
+    satuan_batang: 'baris per jam',
+    batang: batangPerJam({ berhasil: TIAP_3_JAM(11), baris: JUMLAH_KELURAHAN * 3 }),
+  },
+  {
+    sumber: 'bmkg',
+    status: 'berhasil',
+    run_berhasil_terakhir: wib('2026-12-01', '09:15'),
+    data_terbaru: wib('2026-11-30', '00:00'),
+    gagal_24_jam: 0,
+    satuan_batang: 'baris per hari',
+    batang: Array.from({ length: 14 }, (_, i) => {
+      const t = new Date(Date.UTC(2026, 10, 19 + i)).toISOString().slice(0, 10)
+      return { jam: `${Number(t.slice(8))}/${Number(t.slice(5, 7))}`, baris: t <= '2026-11-30' ? 3 : 0, gagal: false }
+    }),
   },
 ]
 
-const RENTANG_TAHUN = {
-  2025: ['2025-01-01T00:00:00+07:00', '2025-12-31T23:00:00+07:00', 8760],
-  2024: ['2024-01-01T00:00:00+07:00', '2024-12-31T23:00:00+07:00', 8784],
+// Kelengkapan per kolom per hari (28 hari); jam hilang per kolom dan tanggal, hari ini baru 13 jam (00.00–12.00)
+const TANGGAL_28 = Array.from({ length: 28 }, (_, i) => new Date(Date.UTC(2026, 10, 5 + i)).toISOString().slice(0, 10))
+const KOLOM_HEATMAP = [
+  ['nasa', 'T2M'],
+  ['nasa', 'T2MDEW'],
+  ['nasa', 'RH2M'],
+  ['nasa', 'WS2M'],
+  ['nasa', 'PRECTOTCORR'],
+  ['nasa', 'CLOUD_AMT'],
+  ['nasa', 'DPD'],
+  ['om_cuaca', 'temperature_2m'],
+  ['om_cuaca', 'dew_point_2m'],
+  ['om_cuaca', 'relative_humidity_2m'],
+  ['om_cuaca', 'wind_speed_10m'],
+  ['om_cuaca', 'precipitation'],
+  ['om_cuaca', 'cloud_cover'],
+  ['om_cuaca', 'DPD'],
+  ['om_prakiraan', 'visibility'],
+  ['om_udara', 'pm2_5'],
+]
+// Satuan dan pemakaian tiap kolom per jam
+const INFO_KOLOM = {
+  T2M: ['°C', 'Suhu'],
+  T2MDEW: ['°C', 'DPD (titik embun)'],
+  RH2M: ['%', 'Kelembapan'],
+  WS2M: ['m/s', 'Kecepatan angin'],
+  PRECTOTCORR: ['mm/jam', 'Curah hujan'],
+  CLOUD_AMT: ['%', 'Tutupan awan'],
+  temperature_2m: ['°C', 'Suhu'],
+  dew_point_2m: ['°C', 'DPD (titik embun)'],
+  relative_humidity_2m: ['%', 'Kelembapan'],
+  wind_speed_10m: ['km/jam', 'Kecepatan angin'],
+  precipitation: ['mm', 'Curah hujan'],
+  cloud_cover: ['%', 'Tutupan awan'],
+  visibility: ['m', 'Jarak pandang'],
+  pm2_5: ['µg/m³', 'PM2.5'],
+  DPD: ['°C', 'Fitur model (selisih suhu dan titik embun)'],
 }
 
-// Riwayat run ingestion_log, terbaru di atas
-export const INGESTION_LOG = [
-  { id: 48213, job: 'backfill', sumber: 'openmeteo', granularitas: 'hourly', kelurahan_id: 88, tahun: 2025, tujuan: 'backfill_chunk', status: 'running', mulai_at: '2026-11-13T12:59:02+07:00', selesai_at: null },
-  { id: 48212, job: 'backfill', sumber: 'nasa', granularitas: 'hourly', kelurahan_id: 88, tahun: 2025, tujuan: 'backfill_chunk', status: 'success', mulai_at: '2026-11-13T12:58:10+07:00', selesai_at: '2026-11-13T12:58:41+07:00' },
-  { id: 48211, job: 'backfill', sumber: 'openmeteo', granularitas: 'hourly', kelurahan_id: 87, tahun: 2025, tujuan: 'backfill_chunk', status: 'success', mulai_at: '2026-11-13T12:56:21+07:00', selesai_at: '2026-11-13T12:57:03+07:00' },
-  { id: 48210, job: 'backfill_flush', sumber: 'openmeteo', granularitas: 'hourly', kelurahan_id: null, tahun: null, tujuan: 'storage:2025-12', status: 'success', jumlah_baris: 7440, mulai_at: '2026-11-13T12:55:40+07:00', selesai_at: '2026-11-13T12:56:18+07:00' },
-  { id: 48209, job: 'backfill', sumber: 'nasa', granularitas: 'hourly', kelurahan_id: 87, tahun: 2025, tujuan: 'backfill_chunk', status: 'success', mulai_at: '2026-11-13T12:54:52+07:00', selesai_at: '2026-11-13T12:55:31+07:00' },
-  { id: 48208, job: 'backfill', sumber: 'openmeteo', granularitas: 'hourly', kelurahan_id: 87, tahun: 2025, tujuan: 'backfill_chunk', status: 'failed', pesan_error: 'Open-Meteo menolak permintaan: HTTP 429 (kuota terlampaui)', mulai_at: '2026-11-13T07:12:09+07:00', selesai_at: '2026-11-13T07:12:11+07:00' },
-  { id: 48207, job: 'backfill', sumber: 'openmeteo', granularitas: 'hourly', kelurahan_id: 87, tahun: 2025, tujuan: 'backfill_chunk', status: 'failed', pesan_error: 'Open-Meteo menolak permintaan: HTTP 429 (kuota terlampaui)', mulai_at: '2026-11-13T03:15:47+07:00', selesai_at: '2026-11-13T03:15:48+07:00' },
-  { id: 48206, job: 'backfill', sumber: 'nasa', granularitas: 'hourly', kelurahan_id: 86, tahun: 2025, tujuan: 'backfill_chunk', status: 'success', mulai_at: '2026-11-13T03:13:30+07:00', selesai_at: '2026-11-13T03:14:02+07:00' },
-  { id: 48190, job: 'stasiun', sumber: 'nasa', granularitas: 'daily_stasiun', kelurahan_id: null, tahun: null, tujuan: 'nasa_daily_stasiun', status: 'success', jumlah_baris: BARIS_STASIUN, mulai_at: '2026-11-12T20:05:11+07:00', selesai_at: '2026-11-12T20:05:26+07:00', rentang_mulai: '2024-06-14T00:00:00+07:00', rentang_akhir: STASIUN_AKHIR },
-  { id: 48189, job: 'stasiun', sumber: 'openmeteo', granularitas: 'daily_stasiun', kelurahan_id: null, tahun: null, tujuan: 'openmeteo_daily_stasiun', status: 'success', jumlah_baris: BARIS_STASIUN, mulai_at: '2026-11-12T20:04:40+07:00', selesai_at: '2026-11-12T20:05:09+07:00', rentang_mulai: '2024-06-14T00:00:00+07:00', rentang_akhir: STASIUN_AKHIR },
-  { id: 47702, job: 'backfill', sumber: 'nasa', granularitas: 'hourly', kelurahan_id: 41, tahun: 2024, tujuan: 'backfill_chunk', status: 'superseded', mulai_at: '2026-11-10T16:20:13+07:00', selesai_at: '2026-11-10T16:20:49+07:00' },
-  { id: 47701, job: 'backfill', sumber: 'openmeteo', granularitas: 'hourly', kelurahan_id: 41, tahun: 2024, tujuan: 'backfill_chunk', status: 'superseded', mulai_at: '2026-11-10T16:19:30+07:00', selesai_at: '2026-11-10T16:20:11+07:00' },
-  { id: 47655, job: 'backfill', sumber: 'openmeteo', granularitas: 'hourly', kelurahan_id: 44, tahun: 2024, tujuan: 'backfill_chunk', status: 'aborted', mulai_at: '2026-11-10T09:02:44+07:00', selesai_at: null },
-].map(({ tahun, ...kolom }) => {
-  const [mulai, akhir, jam] = tahun ? RENTANG_TAHUN[tahun] : [kolom.rentang_mulai ?? null, kolom.rentang_akhir ?? null, null]
-  return {
-    rentang_mulai: mulai,
-    rentang_akhir: akhir,
-    pesan_error: null,
-    ...kolom,
-    jumlah_baris: kolom.jumlah_baris ?? (kolom.status === 'success' || kolom.status === 'superseded' ? jam : null),
-  }
-})
-
-// Usulan view kelengkapan_harian: persen sel terisi per sumber, parameter, dan tanggal WIB
-const TANGGAL_14 = Array.from({ length: 14 }, (_, i) => {
-  const d = new Date(Date.UTC(2026, 9, 31 + i))
-  return d.toISOString().slice(0, 10)
-})
-
-function kelengkapan(sumber, parameter, persenPerTanggal) {
-  return TANGGAL_14.map((tanggal) => {
-    const persen = persenPerTanggal(tanggal)
-    const jumlahBaris = persen == null ? 0 : 24 * JUMLAH_KELURAHAN
-    return {
-      sumber,
-      granularitas: 'hourly',
-      parameter,
-      tanggal,
-      jumlah_baris: jumlahBaris,
-      jumlah_terisi: persen == null ? 0 : Math.round((jumlahBaris * persen) / 100),
-    }
-  })
+const JAM_HILANG = {
+  'visibility|2026-11-08': 3,
+  'pm2_5|2026-11-12': 6,
+  'cloud_cover|2026-11-15': 2,
+  'pm2_5|2026-11-20': 24,
+  'visibility|2026-11-22': 6,
+  'precipitation|2026-11-26': 1,
+  'pm2_5|2026-11-27': 4,
+  'visibility|2026-11-28': 1,
+  'visibility|2026-11-29': 1,
+  'cloud_cover|2026-11-30': 2,
+  'pm2_5|2026-12-01': 3,
+  'T2MDEW|2026-12-02': 2,
+  'CLOUD_AMT|2026-12-02': 2,
+  'nasa.DPD|2026-12-02': 2,
 }
 
-const sesudahBackfill = (t) => t > '2026-11-11'
-export const KELENGKAPAN_HARIAN = [
-  ...['T2M (°C)', 'WS2M (m/s)', 'WD2M (°)', 'PRECTOTCORR (mm/jam)', 'RH2M (%)', 'PS (kPa)'].flatMap((p) =>
-    kelengkapan('nasa', p, (t) => {
-      if (sesudahBackfill(t)) return null
-      if (t === '2026-11-09') return 33.3
-      return t > '2026-11-09' ? 0 : 100
-    }),
-  ),
-  ...[
-    'temperature_2m (°C)',
-    'wind_speed_10m (kn)',
-    'wind_direction_10m (°)',
-    'relative_humidity_2m (%)',
-    'precipitation (mm)',
-    'sunshine_duration (s)',
-    'surface_pressure (hPa)',
-    'visibility (m)',
-  ].flatMap((p) =>
-    kelengkapan('openmeteo', p, (t) => {
-      if (sesudahBackfill(t)) return null
-      return p === 'visibility (m)' && (t === '2026-11-03' || t === '2026-11-04') ? 91.7 : 100
-    }),
-  ),
+export const KELENGKAPAN_HARIAN = KOLOM_HEATMAP.flatMap(([sumber, kolom]) =>
+  TANGGAL_28.map((tanggal) => {
+    const jam = tanggal === TANGGAL_RUN ? JAM_HARI_INI : 24
+    const hilang = JAM_HILANG[`${sumber}.${kolom}|${tanggal}`] ?? JAM_HILANG[`${kolom}|${tanggal}`] ?? 0
+    return { sumber, kolom, satuan: INFO_KOLOM[kolom][0], tanggal, jumlah_baris: jam * JUMLAH_KELURAHAN, jumlah_terisi: (jam - hilang) * JUMLAH_KELURAHAN }
+  }),
+)
+
+// Rata-rata persen terisi tiap kolom per jam selama n hari terakhir
+function persenKolomHari(hari, sumber, kolom) {
+  const batas = hari < TANGGAL_28.length ? TANGGAL_28.at(-(hari + 1)) : ''
+  const sel = KELENGKAPAN_HARIAN.filter((b) => (!batas || b.tanggal > batas) && (!kolom || (b.sumber === sumber && b.kolom === kolom)))
+  return (sel.reduce((n, b) => n + b.jumlah_terisi / b.jumlah_baris, 0) / sel.length) * 100
+}
+export const KELENGKAPAN_7_HARI = Math.round(persenKolomHari(7) * 10) / 10
+export const JUMLAH_KOLOM_PER_JAM = KOLOM_HEATMAP.length
+
+// Pemeriksaan kualitas data terbaru
+export const KUALITAS_DATA = [
+  {
+    kode: 'rentang',
+    judul: 'Nilai di luar rentang wajar',
+    nilai: '3',
+    status: 'peringatan',
+    ringkas: '3 nilai ditandai dalam 7 hari',
+    tindakan: 'Diganti data kosong sebelum pra-proses',
+    rincian: [
+      { kolom: 'wind_speed_10m', nilai: '168 km/jam', kelurahan: 'Sememi', waktu: wib('2026-12-01', '14:00') },
+      { kolom: 'precipitation', nilai: '212 mm/jam', kelurahan: 'Peneleh', waktu: wib('2026-11-30', '16:00') },
+      { kolom: 'temperature_2m', nilai: '47,8 °C', kelurahan: 'Margorejo', waktu: wib('2026-11-29', '13:00') },
+    ],
+  },
+  {
+    kode: 'nasa_999',
+    judul: 'Nilai −999 NASA POWER (jam terakhir)',
+    nilai: '2 kolom × 2 jam, akan diisi ulang',
+    status: 'menunggu',
+    ringkas: '2 kolom × 2 jam (11.00–12.00) di 153 kelurahan',
+    tindakan: 'Diisi ulang otomatis saat penyegaran ulang 03.33 WIB',
+    rincian: [
+      { kolom: 'T2MDEW', nilai: '−999', kelurahan: '153 kelurahan', waktu: hariIni('11:00') },
+      { kolom: 'CLOUD_AMT', nilai: '−999', kelurahan: '153 kelurahan', waktu: hariIni('11:00') },
+    ],
+  },
+  {
+    kode: 'basi',
+    judul: 'Data tidak diperbarui > 6 jam',
+    nilai: '0',
+    status: 'berhasil',
+    ringkas: 'Semua sumber otomatis diperbarui dalam 3 jam terakhir',
+    tindakan: 'BMKG diunggah manual dan tidak dihitung',
+    rincian: [],
+  },
 ]
 
-// Usulan tabel run_harian: status tiap tahap alur harian
-export const RUN_HARIAN = {
-  tanggal_prakiraan: '2026-11-14',
-  tahap: [
-    { tahap: 'ingest', status: 'peringatan', mulai_at: '2026-11-13T12:00:04+07:00', selesai_at: '2026-11-13T12:00:09+07:00', pesan: 'Data hourly terakhir 11 Nov 23.00 WIB; jadwal hourly belum aktif selama backfill' },
-    { tahap: 'pra_proses', status: 'sukses', mulai_at: '2026-11-13T12:00:10+07:00', selesai_at: '2026-11-13T12:02:31+07:00', pesan: null },
-    { tahap: 'forecast', status: 'sukses', mulai_at: '2026-11-13T12:02:32+07:00', selesai_at: '2026-11-13T12:09:18+07:00', pesan: null },
-    { tahap: 'klasifikasi', status: 'sukses', mulai_at: '2026-11-13T12:09:19+07:00', selesai_at: '2026-11-13T12:09:24+07:00', pesan: null },
-    { tahap: 'kirim_wa', status: 'peringatan', mulai_at: '2026-11-13T12:09:25+07:00', selesai_at: '2026-11-13T12:10:02+07:00', pesan: '2 pesan gagal terkirim' },
-  ],
-}
+// Inventaris kolom: semua kolom per jam dari heatmap ditambah kolom harian BMKG
+// Kolom bernilai −999 di jam terakhir (dan DPD NASA yang dihitung darinya) menunggu penyegaran ulang
+const MENUNGGU_ISI_ULANG = ['nasa.T2MDEW', 'nasa.CLOUD_AMT', 'nasa.DPD']
+const JAM_TOTAL = 1796 * 24 + JAM_HARI_INI
+const KOSONG_TOTAL = { visibility: 0.31, pm2_5: 0.87, CLOUD_AMT: 0.05, T2MDEW: 0.03 }
 
-// Usulan tabel model_registry; metrik dibiarkan null sampai evaluasi tersedia
-const model = (id, parameter, jenis_model, versi, tahap, sumber_data, dilatih_pada) => ({
+export const INVENTARIS_KOLOM = [
+  ...KOLOM_HEATMAP.map(([sumber, kolom]) => {
+    const kosong28 = Math.round((100 - persenKolomHari(28, sumber, kolom)) * 100) / 100
+    const kosongTotal = KOSONG_TOTAL[kolom] ?? 0.02
+    const baris = JAM_TOTAL * JUMLAH_KELURAHAN
+    return {
+      sumber,
+      kolom,
+      satuan: INFO_KOLOM[kolom][0],
+      dipakai_untuk: INFO_KOLOM[kolom][1],
+      granularitas: 'per_jam',
+      status: MENUNGGU_ISI_ULANG.includes(`${sumber}.${kolom}`) ? 'menunggu' : kosong28 >= 2 ? 'peringatan' : 'berhasil',
+      data_mulai: '2022-01-01T00:00:00+07:00',
+      data_terakhir: hariIni('12:00'),
+      jumlah_baris: baris,
+      jumlah_terisi: Math.round(baris * (1 - kosongTotal / 100)),
+      persen_kosong_total: kosongTotal,
+      persen_kosong_28_hari: kosong28,
+      penyimpanan: kolom === 'DPD' ? 'Dihitung saat pra-proses dari suhu dan titik embun' : 'Postgres (≤ 130 hari) dan Parquet bulanan',
+    }
+  }),
+  ...[
+    ['RR', 'mm', 'Validasi curah hujan'],
+    ['TAVG', '°C', 'Validasi suhu'],
+    ['FF_AVG', 'm/s', 'Validasi kecepatan angin'],
+    ['RH_AVG', '%', 'Validasi kelembapan'],
+  ].map(([kolom, satuan, dipakai]) => ({
+    sumber: 'bmkg',
+    kolom,
+    satuan,
+    dipakai_untuk: dipakai,
+    granularitas: 'harian',
+    status: 'berhasil',
+    data_mulai: '2024-06-14T00:00:00+07:00',
+    data_terakhir: wib('2026-11-30', '00:00'),
+    jumlah_baris: 2700,
+    jumlah_terisi: kolom === 'RR' ? 2689 : 2700,
+    persen_kosong_total: kolom === 'RR' ? 0.41 : 0,
+    persen_kosong_28_hari: 0,
+    penyimpanan: 'Postgres (tabel observasi BMKG)',
+  })),
+]
+
+// Usulan tabel model_registry: ARIMAX dan LSTM per parameter
+const model = (id, parameter, jenis_model, versi, tahap, sumber_data, dilatih_pada, [rmse, mae, r2], latih_akhir = '2025-12-31') => ({
   id,
   parameter,
   jenis_model,
@@ -179,87 +246,151 @@ const model = (id, parameter, jenis_model, versi, tahap, sumber_data, dilatih_pa
   tahap,
   sumber_data,
   rentang_latih_mulai: '2022-01-01',
-  rentang_latih_akhir: '2025-12-31',
+  rentang_latih_akhir: latih_akhir,
   dilatih_pada,
-  rmse: null,
-  mae: null,
-  r2: null,
+  rmse,
+  mae,
+  r2,
+  fitur: ['curah hujan', 'suhu', 'kecepatan angin', 'kelembapan', 'tutupan awan', 'PM2.5', 'DPD'],
+  jendela_latih: jenis_model === 'LSTM' ? '72 jam' : '168 jam',
 })
 
 export const MODEL_REGISTRY = [
-  model(15, 'hujan', 'LSTM', 'v5', 'staging', 'openmeteo', '2026-11-12T21:40:00+07:00'),
-  model(12, 'hujan', 'LSTM', 'v4', 'production', 'openmeteo', '2026-10-28T20:15:00+07:00'),
-  model(8, 'hujan', 'ARIMAX', 'v3', 'archived', 'openmeteo', '2026-10-02T19:05:00+07:00'),
-  model(13, 'suhu', 'ARIMAX', 'v3', 'production', 'nasa', '2026-10-29T18:30:00+07:00'),
-  model(9, 'suhu', 'ARIMAX', 'v2', 'archived', 'nasa', '2026-10-03T18:10:00+07:00'),
-  model(14, 'angin', 'LSTM', 'v2', 'production', 'openmeteo', '2026-10-30T22:00:00+07:00'),
-  model(10, 'angin', 'ARIMAX', 'v1', 'archived', 'openmeteo', '2026-10-04T17:45:00+07:00'),
-  model(11, 'jarak-pandang', 'ARIMAX', 'v2', 'production', 'openmeteo', '2026-10-30T23:10:00+07:00'),
+  model(21, 'hujan', 'LSTM', 'v4', 'staging', 'om_cuaca', wib('2026-11-28', '21:40'), [3.4, 2.3, 0.58], '2026-10-31'),
+  model(18, 'hujan', 'ARIMAX', 'v3', 'production', 'om_cuaca', wib('2026-11-16', '20:15'), [3.2, 2.1, 0.62], '2026-10-31'),
+  model(12, 'hujan', 'LSTM', 'v2', 'archived', 'om_cuaca', wib('2026-10-02', '19:05'), [3.9, 2.6, 0.49]),
+  model(17, 'suhu', 'LSTM', 'v2', 'production', 'nasa', wib('2026-11-04', '18:30'), [1.1, 0.8, 0.81], '2026-09-30'),
+  model(11, 'suhu', 'ARIMAX', 'v1', 'archived', 'nasa', wib('2026-10-03', '18:10'), [1.4, 1.0, 0.72]),
+  model(19, 'angin', 'LSTM', 'v3', 'staging', 'om_cuaca', wib('2026-11-27', '22:00'), [4.6, 3.4, 0.43], '2026-10-31'),
+  model(16, 'angin', 'ARIMAX', 'v2', 'production', 'om_cuaca', wib('2026-10-30', '22:00'), [4.3, 3.1, 0.47], '2026-09-30'),
+  model(15, 'jarak-pandang', 'LSTM', 'v2', 'production', 'om_prakiraan', wib('2026-10-30', '23:10'), [1850, 1240, 0.44], '2026-09-30'),
+  model(10, 'jarak-pandang', 'ARIMAX', 'v1', 'archived', 'om_prakiraan', wib('2026-10-04', '17:45'), [2120, 1490, 0.31]),
 ]
 
-// Usulan tabel evaluasi_model: 30 hari terakhir, nilai metrik belum ada
-export const EVALUASI_MODEL = Array.from({ length: 30 }, (_, i) => ({
-  tanggal: new Date(Date.UTC(2026, 9, 14 + i)).toISOString().slice(0, 10),
-  rmse_produksi: null,
-  rmse_persistence: null,
-  batas_drift: null,
-}))
+// Baseline persistence dan batas drift per parameter (RMSE)
+const ACUAN_MODEL = {
+  hujan: { baseline: 4.1, batas_drift: 3.8, rmse_7_hari: 3.3, satuan: 'mm/jam' },
+  suhu: { baseline: 1.6, batas_drift: 1.4, rmse_7_hari: 1.1, satuan: '°C' },
+  angin: { baseline: 5.6, batas_drift: 5.2, rmse_7_hari: 4.5, satuan: 'km/jam' },
+  'jarak-pandang': { baseline: 2410, batas_drift: 2500, rmse_7_hari: 2680, satuan: 'm' },
+}
 
-// Status drift per parameter (dari evaluasi_model), tanpa angka
-export const DRIFT_PARAMETER = { hujan: true }
+// Usulan tabel evaluasi_model: RMSE harian 30 hari terakhir (2 Nov–1 Des) per parameter
+function acak(benih) {
+  const x = Math.sin(benih * 12.9898) * 43758.5453
+  return x - Math.floor(x)
+}
+export function evaluasiModel(parameter) {
+  const acuan = ACUAN_MODEL[parameter]
+  const produksi = MODEL_REGISTRY.find((m) => m.parameter === parameter && m.tahap === 'production')
+  const benih = parameter.length * 7
+  return Array.from({ length: 30 }, (_, i) => {
+    const tanggal = new Date(Date.UTC(2026, 10, 2 + i)).toISOString().slice(0, 10)
+    const naik = parameter === 'jarak-pandang' ? Math.max(0, i - 20) * 0.022 : 0
+    const rmse = produksi.rmse * (0.9 + acak(benih + i) * 0.2 + naik)
+    return {
+      tanggal,
+      rmse_produksi: Math.round(rmse * 100) / 100,
+      rmse_persistence: Math.round(acuan.baseline * (0.93 + acak(benih + i + 50) * 0.14) * 100) / 100,
+      batas_drift: acuan.batas_drift,
+    }
+  })
+}
 
-// Usulan tabel sumber_prioritas; nilai metrik validasi menunggu data BMKG
+export const DRIFT_PARAMETER = Object.fromEntries(Object.entries(ACUAN_MODEL).map(([p, a]) => [p, a.rmse_7_hari > a.batas_drift]))
+
+// Usulan tabel sumber_prioritas: hasil validasi ke 3 stasiun BMKG
 export const SUMBER_PRIORITAS = [
-  { parameter: 'hujan', sumber: 'openmeteo', kolom_sumber: 'precipitation (mm)', metrik: 'RMSE vs BMKG', nilai_metrik: null, divalidasi_pada: null },
-  { parameter: 'suhu', sumber: 'nasa', kolom_sumber: 'T2M (°C)', metrik: 'RMSE vs BMKG', nilai_metrik: null, divalidasi_pada: null },
-  { parameter: 'angin', sumber: 'openmeteo', kolom_sumber: 'wind_speed_10m (kn)', metrik: 'RMSE vs BMKG', nilai_metrik: null, divalidasi_pada: null },
-  { parameter: 'jarak-pandang', sumber: 'openmeteo', kolom_sumber: 'visibility (m)', metrik: 'satu-satunya sumber', nilai_metrik: null, divalidasi_pada: null },
+  { parameter: 'hujan', sumber: 'om_cuaca', kolom_sumber: 'precipitation', metrik: 'RMSE vs BMKG', nilai_metrik: 6.8, satuan: 'mm/hari', divalidasi_pada: wib('2026-12-01', '10:02') },
+  { parameter: 'suhu', sumber: 'nasa', kolom_sumber: 'T2M', metrik: 'RMSE vs BMKG', nilai_metrik: 0.9, satuan: '°C', divalidasi_pada: wib('2026-12-01', '10:02') },
+  { parameter: 'angin', sumber: 'om_cuaca', kolom_sumber: 'wind_speed_10m', metrik: 'RMSE vs BMKG', nilai_metrik: 1.7, satuan: 'm/s', divalidasi_pada: wib('2026-12-01', '10:02') },
+  { parameter: 'jarak-pandang', sumber: 'om_prakiraan', kolom_sumber: 'visibility', metrik: 'Satu-satunya sumber', nilai_metrik: null, satuan: 'm', divalidasi_pada: null },
 ]
 
 // Usulan tabel riwayat_model: catatan promosi dan rollback
 export const RIWAYAT_MODEL = [
-  { id: 4, parameter: 'hujan', aksi: 'promosi', dari_versi: 'v3', ke_versi: 'v4', alasan: 'Validasi musim hujan 2025 lebih stabil pada LSTM', admin: 'admin@contoh.id', dilakukan_at: '2026-10-29T09:12:00+07:00' },
+  { id: 6, parameter: 'hujan', aksi: 'promosi', dari_versi: 'v2', ke_versi: 'v3', alasan: 'RMSE validasi ARIMAX v3 3,2 mm/jam, lebih rendah dari LSTM v2 (3,9 mm/jam)', admin: 'admin@warta.id', dilakukan_at: wib('2026-11-18', '09:12') },
+  { id: 5, parameter: 'suhu', aksi: 'promosi', dari_versi: 'v1', ke_versi: 'v2', alasan: 'LSTM v2 menurunkan RMSE suhu dari 1,4 ke 1,1 °C', admin: 'admin@warta.id', dilakukan_at: wib('2026-11-05', '10:40') },
 ]
 
-// Usulan status gateway pesan WA
-export const GATEWAY = {
-  penyedia: '[nama gateway]',
-  status: 'terhubung',
-  nomor_pengirim: '+62 811-****-**21',
-  diperiksa_at: '2026-11-13T13:05:00+07:00',
+// Siklus harian hari ini: urutan tahap dari sumber sampai distribusi
+export const SIKLUS_HARIAN = {
+  tanggal_run: TANGGAL_RUN,
+  tanggal_prakiraan: TANGGAL_PRAKIRAAN,
+  tahap: [
+    { kode: 'sumber', status: 'peringatan', waktu: hariIni('12:07'), angka: '5', keterangan: 'sumber, 4 otomatis', segmen: [], batas: null },
+    { kode: 'pengambilan', status: 'peringatan', waktu: hariIni('11:21'), angka: '2', keterangan: 'run gagal dalam 24 jam', segmen: [['10:07', '10:18'], ['11:07', '11:21']], batas: '11:30' },
+    { kode: 'penyimpanan', status: 'berhasil', waktu: hariIni('11:23'), angka: '130', keterangan: 'hari di Postgres, sisanya Parquet', segmen: [['10:18', '10:20'], ['11:21', '11:23']], batas: '11:30' },
+    { kode: 'pra_proses', status: 'berhasil', waktu: hariIni('11:44'), angka: '0,9%', keterangan: 'data kosong diisi', segmen: [['11:30', '11:44']], batas: '11:45' },
+    { kode: 'prediksi', status: 'berhasil', waktu: hariIni('12:06'), angka: '4', keterangan: 'model aktif (2 ARIMAX, 2 LSTM)', segmen: [['12:00', '12:06']], batas: '12:10' },
+    { kode: 'klasifikasi', status: 'berhasil', waktu: hariIni('12:07'), angka: '80', keterangan: 'kelurahan Hujan Lebat ke atas', segmen: [['12:06', '12:07']], batas: '12:10' },
+    { kode: 'situs', status: 'berhasil', waktu: hariIni('12:08'), angka: '99,6%', keterangan: 'uptime API 30 hari', segmen: [['12:07', '12:08']], batas: '12:10' },
+    { kode: 'pesan', status: 'peringatan', waktu: hariIni('12:19'), angka: '142/150', keterangan: 'pesan terkirim, 8 gagal', segmen: [['12:08', '12:19']], batas: '12:15' },
+  ],
 }
 
-// Usulan tabel notifikasi_log untuk kiriman 12.00 WIB (prakiraan esok hari)
-const LOG_DASAR = [
-  ['01', 'terkirim', ['Asem Rowo', 'Lakarsantri']],
-  ['02', 'terkirim', ['Gubeng']],
-  ['03', 'gagal', ['Ketintang', 'Jambangan'], 'Nomor tidak terdaftar di WhatsApp'],
-  ['04', 'terkirim', ['Rungkut Kidul']],
-  ['05', 'terkirim', ['Wonokromo', 'Darmo', 'Sawunggaling']],
-  ['06', 'gagal', ['Kenjeran'], 'Gateway tidak merespons (timeout 30 dtk)'],
-  ['07', 'terkirim', ['Tambak Wedi']],
-  ['08', 'terkirim', ['Medokan Ayu']],
-]
-export const NOTIFIKASI_LOG = LOG_DASAR.map(([n, status, kelurahan, pesan_error], i) => ({
-  id: 900 + i,
-  pengguna: `Pengguna ${n}`,
-  no_wa_samar: `+62 8**-****-**${String(10 + i * 7).slice(-2)}`,
-  tanggal_prakiraan: '2026-11-14',
-  kelurahan,
-  status,
-  percobaan: status === 'gagal' ? 3 : 1,
-  pesan_error: pesan_error ?? null,
-  dikirim_at: `2026-11-13T12:${String(9 + Math.floor(i / 3)).padStart(2, '0')}:${String(30 + i * 3).padStart(2, '0')}+07:00`,
+// Status distribusi: situs web (API publik) dan aplikasi pesan
+export const DISTRIBUSI = {
+  situs: {
+    status: 'berhasil',
+    uptime_30_hari: 99.6,
+    latensi_p95_ms: 420,
+    prediksi_terakhir: hariIni('12:08'),
+    versi_geojson: '2026.12.02-1208',
+    galat_24_jam: 3,
+  },
+  gateway: {
+    status: 'terhubung',
+    penyedia: 'WhatsApp Cloud API',
+    nomor_pengirim: '+62 811-****-**21',
+    diperiksa_at: hariIni('12:35'),
+  },
+}
+
+// Pengguna peringatan aktif (150) dengan kelurahan pantauan dari daftar 153 kelurahan
+const CONTOH_PANTAUAN = ['Tambak Sarioso', 'Ketintang', 'Peneleh', 'Margorejo', 'Sememi', 'Gubeng', 'Karah', 'Ngagel', 'Dukuh Sutorejo', 'Manyar Sabrangan']
+const DESA = KELURAHAN.map((k) => k.desa)
+function pantauan(i) {
+  const jumlah = 1 + (i % 3)
+  return Array.from({ length: jumlah }, (_, j) => (j === 0 ? CONTOH_PANTAUAN[i % CONTOH_PANTAUAN.length] : DESA[(i * 7 + j * 31) % DESA.length]))
+}
+const samarWa = (i) => `+62 8**-****-**${String((i * 37 + 11) % 100).padStart(2, '0')}`
+const nomorPengguna = (i) => String(i + 1).padStart(3, '0')
+
+export const PENGGUNA_ADMIN = Array.from({ length: 150 }, (_, i) => ({
+  id: `u-${nomorPengguna(i)}`,
+  nama: `Pengguna ${nomorPengguna(i)}`,
+  email_samar: `p***${nomorPengguna(i)}@contoh.id`,
+  no_wa_samar: samarWa(i),
+  notif_wa: true,
+  jumlah_pantauan: pantauan(i).length,
+  kelurahan: pantauan(i),
+  persetujuan_wa_at: new Date(Date.UTC(2026, 7, 1 + (i % 120), 1 + (i % 12), 14)).toISOString().replace('Z', '+00:00'),
+  terverifikasi_at: new Date(Date.UTC(2026, 7, 1 + (i % 120), 1 + (i % 12), 16)).toISOString().replace('Z', '+00:00'),
 }))
 
-// Usulan tabel pengguna (kolom tersamar saat dikirim ke admin)
-export const PENGGUNA_ADMIN = LOG_DASAR.map(([n, , kelurahan], i) => ({
-  id: `u-${n}`,
-  nama: `Pengguna ${n}`,
-  email_samar: `p***${n}@contoh.id`,
-  no_wa_samar: `+62 8**-****-**${String(10 + i * 7).slice(-2)}`,
-  notif_wa: i !== 6,
-  jumlah_pantauan: kelurahan.length,
-  persetujuan_wa_at: `2026-11-${String(1 + i).padStart(2, '0')}T${String(8 + i).padStart(2, '0')}:14:00+07:00`,
-  terverifikasi_at: `2026-11-${String(1 + i).padStart(2, '0')}T${String(8 + i).padStart(2, '0')}:16:00+07:00`,
-}))
+// Usulan tabel notifikasi_log untuk kiriman 12.00 WIB (prakiraan esok hari): 142 terkirim, 8 gagal
+const GAGAL = {
+  7: 'Nomor tidak terdaftar di WhatsApp',
+  23: 'Gateway tidak merespons (batas waktu 30 dtk)',
+  41: 'Nomor tidak terdaftar di WhatsApp',
+  58: 'Gateway tidak merespons (batas waktu 30 dtk)',
+  76: 'Pengguna memblokir nomor pengirim',
+  97: 'Gateway tidak merespons (batas waktu 30 dtk)',
+  118: 'Nomor tidak terdaftar di WhatsApp',
+  139: 'Batas kiriman per menit terlampaui',
+}
+export const NOTIFIKASI_LOG = PENGGUNA_ADMIN.map((p, i) => {
+  const detik = 8 * 60 + i * 4 + (GAGAL[i] ? 120 : 0)
+  return {
+    id: 900 + i,
+    pengguna: p.nama,
+    no_wa_samar: p.no_wa_samar,
+    tanggal_prakiraan: TANGGAL_PRAKIRAAN,
+    kelurahan: p.kelurahan,
+    status: GAGAL[i] ? 'gagal' : 'terkirim',
+    percobaan: GAGAL[i] ? 3 : 1,
+    pesan_error: GAGAL[i] ?? null,
+    dikirim_at: hariIni(`12:${String(Math.floor(detik / 60)).padStart(2, '0')}`).replace(':00+', `:${String(detik % 60).padStart(2, '0')}+`),
+  }
+})

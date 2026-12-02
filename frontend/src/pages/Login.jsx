@@ -22,3 +22,14 @@ export default function Login() {
     </KartuAuth>
   )
 }
+
+// Halaman masuk khusus admin; tidak ditautkan dari halaman publik dan tidak diindeks mesin pencari
+export function LoginAdmin() {
+  const { t } = useTranslation()
+  return (
+    <KartuAuth varian="admin" judul={t('auth.loginAdmin.judul')} subjudul={t('auth.loginAdmin.subjudul')}>
+      <JudulHalaman judul={t('auth.loginAdmin.judul')} tanpaIndeks />
+      <FormMasuk role="admin" />
+    </KartuAuth>
+  )
+}
