@@ -1,0 +1,7 @@
+pandas
+psycopg[binary]
+python-dotenv
+ipykernel
+matplotlib
+jinja2
+arch
