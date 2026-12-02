@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { NavLink } from 'react-router'
 import { LEBAR_MAX, LEBAR_MIN } from '../../lib/sidebar'
 import Tooltip from '../ui/Tooltip'
-import NavbarAtas from './NavbarAtas'
+import NavbarAtas from './Navbar'
 import '../../styles/components/layout.css'
 
 const LEBAR_RAIL = 72

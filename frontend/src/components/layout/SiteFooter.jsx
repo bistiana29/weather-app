@@ -1,7 +1,7 @@
 import { ShieldAlert } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { useLocation } from 'react-router'
-import '../../styles/components/situs.css'
+import '../../styles/components/site.css'
 
 const BASE = import.meta.env.BASE_URL
 const POIN_KETENTUAN = ['prediksi', 'data', 'jadwal', 'kendali']

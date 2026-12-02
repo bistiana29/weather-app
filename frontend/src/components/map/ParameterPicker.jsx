@@ -3,7 +3,7 @@ import { Check, ChevronDown, SlidersHorizontal } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { useFormat } from '../../lib/format'
 import { PARAMETER_PETA } from '../../lib/kategori'
-import '../../styles/components/peta.css'
+import '../../styles/components/map.css'
 
 // Dropdown checkbox parameter: "Semua" atau beberapa parameter, minimal satu selalu tercentang
 export default function PilihParameter({ dipilih, onUbah }) {

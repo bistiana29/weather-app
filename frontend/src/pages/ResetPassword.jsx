@@ -2,13 +2,13 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useSearchParams } from 'react-router'
 import { resetPassword } from '../api/auth'
-import KartuAuth from '../components/layout/KartuAuth'
+import KartuAuth from '../components/layout/AuthCard'
 import Button from '../components/ui/Button'
-import Pesan from '../components/ui/Pesan'
+import Pesan from '../components/ui/Alert'
 import TextField from '../components/ui/TextField'
 import { teksGalat } from '../api/client'
 import { cekPassword, PANJANG_PASSWORD_MIN } from '../lib/validasi'
-import JudulHalaman from '../components/JudulHalaman'
+import JudulHalaman from '../components/PageTitle'
 
 // Halaman atur password baru dari tautan email (?token=)
 export default function ResetPassword() {

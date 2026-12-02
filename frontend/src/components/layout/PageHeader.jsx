@@ -1,7 +1,7 @@
 import { PanelLeftClose, PanelLeftOpen } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { useKonteksLayout } from '../../lib/sidebar'
-import PemilihBahasa from '../ui/PemilihBahasa'
+import PemilihBahasa from '../ui/LanguageSwitcher'
 import '../../styles/components/layout.css'
 
 // Header konten bersama: tombol sidebar (jika ada), judul + subjudul di kiri, kontrol di kanan

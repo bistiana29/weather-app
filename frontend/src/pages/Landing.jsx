@@ -3,8 +3,8 @@ import { motion, useReducedMotion, useScroll, useTransform } from 'motion/react'
 import { useEffect, useRef } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
 import { Link, useLocation } from 'react-router'
-import JudulHalaman from '../components/JudulHalaman'
-import { IKON_PARAMETER } from '../components/peta/ikonCuaca'
+import JudulHalaman from '../components/PageTitle'
+import { IKON_PARAMETER } from '../components/map/weatherIcons'
 import {
   IsiFaq,
   LangkahKerja,
@@ -13,8 +13,8 @@ import {
   ParameterGrid,
   PencarianKelurahan,
   TentangGrid,
-} from '../components/landing/BagianLanding'
-import { VARIAN_GRID, VARIAN_KARTU } from '../lib/gaya'
+} from '../components/landing/LandingSections'
+import { VARIAN_GRID, VARIAN_KARTU } from '../lib/theme'
 import { useFormat } from '../lib/format'
 import { JENIS_KEJADIAN, urlPeta } from '../lib/kategori'
 import { useDataLanding } from '../lib/landing'

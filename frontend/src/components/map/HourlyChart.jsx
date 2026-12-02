@@ -7,8 +7,8 @@ import { MEDIA, useMediaQuery } from '../../lib/useMediaQuery'
 import { AMBANG, batasEkstrem, kategoriDari, masukPeringatan, PARAMETER, WARNA_DATA, warnaKategori } from '../../lib/kategori'
 import Button from '../ui/Button'
 import Skeleton from '../ui/Skeleton'
-import { IKON_PARAMETER, ikonHujan } from './ikonCuaca'
-import '../../styles/components/peta.css'
+import { IKON_PARAMETER, ikonHujan } from './weatherIcons'
+import '../../styles/components/map.css'
 
 // Geometri baris grafik (px): ruang label angka di atas titik tertinggi, ruang di bawah titik terendah, deret ikon hujan
 const ATAS = 24

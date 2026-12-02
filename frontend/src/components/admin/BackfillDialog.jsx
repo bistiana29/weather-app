@@ -4,7 +4,7 @@ import Button from '../ui/Button'
 import Checkbox from '../ui/Checkbox'
 import DatePicker from '../ui/DatePicker'
 import Dialog, { DialogClose } from '../ui/Dialog'
-import Pesan from '../ui/Pesan'
+import Pesan from '../ui/Alert'
 import { LABEL_SUMBER, SUMBER_PER_JAM } from './label'
 import '../../styles/pages/Admin.css'
 

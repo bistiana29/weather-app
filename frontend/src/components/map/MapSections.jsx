@@ -3,12 +3,12 @@ import { motion } from 'motion/react'
 import { useTranslation } from 'react-i18next'
 import { PAKAI_MOCK } from '../../api/client'
 import { useFormat } from '../../lib/format'
-import { VARIAN_KARTU } from '../../lib/gaya'
+import { VARIAN_KARTU } from '../../lib/theme'
 import { JENIS_KEJADIAN, PARAMETER, warnaKategori } from '../../lib/kategori'
 import Badge from '../ui/Badge'
 import Skeleton from '../ui/Skeleton'
-import { IKON_PARAMETER } from './ikonCuaca'
-import '../../styles/components/peta.css'
+import { IKON_PARAMETER } from './weatherIcons'
+import '../../styles/components/map.css'
 
 // Baris konteks di atas peta: periode prediksi tanggal terpilih dan jumlah kelurahan kejadian untuk parameter pewarna
 export function StripKonteks({ tgl, labelTanggal, color, ringkasan }) {

@@ -5,8 +5,8 @@ import { useFormat } from '../../lib/format'
 import { apakahEkstrem, kategoriDari, masukPeringatan, PARAMETER, warnaKategori } from '../../lib/kategori'
 import Badge from '../ui/Badge'
 import Skeleton from '../ui/Skeleton'
-import { ikonNilai } from './ikonCuaca'
-import '../../styles/components/peta.css'
+import { ikonNilai } from './weatherIcons'
+import '../../styles/components/map.css'
 
 const jamKe = (j) => (j >= 24 ? '23:59' : `${String(j).padStart(2, '0')}:00`)
 

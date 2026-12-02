@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { formatWaktuWib } from '../../lib/tanggal'
-import { TeksStatus } from './ElemenAdmin'
+import { TeksStatus } from './AdminUI'
 import { infoStatus, LABEL_SUMBER, LABEL_SUMBER_PENDEK, TAHAP_SIKLUS } from './label'
 import Skeleton from '../ui/Skeleton'
 

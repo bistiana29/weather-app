@@ -1,8 +1,8 @@
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
-import FormMasuk from '../components/auth/FormMasuk'
-import JudulHalaman from '../components/JudulHalaman'
-import KartuAuth from '../components/layout/KartuAuth'
+import FormMasuk from '../components/auth/LoginForm'
+import JudulHalaman from '../components/PageTitle'
+import KartuAuth from '../components/layout/AuthCard'
 
 // Halaman masuk pengguna umum (akun peringatan WhatsApp)
 export default function Login() {

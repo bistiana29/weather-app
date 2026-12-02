@@ -1,5 +1,5 @@
 import { ScrollText } from 'lucide-react'
-import KepalaAdmin from '../../components/admin/KepalaAdmin'
+import KepalaAdmin from '../../components/admin/AdminHeader'
 import Card from '../../components/ui/Card'
 import '../../styles/pages/Admin.css'
 

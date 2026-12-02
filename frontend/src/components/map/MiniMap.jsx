@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
 import { warnaRisiko } from '../../lib/kategori'
-import { WARNA } from '../../lib/gaya'
-import '../../styles/components/peta.css'
+import { WARNA } from '../../lib/theme'
+import '../../styles/components/map.css'
 
 const LEBAR = 400
 const BINGKAI = 4

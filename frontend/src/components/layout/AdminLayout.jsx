@@ -6,7 +6,7 @@ import { Outlet, useLocation, useNavigate } from 'react-router'
 import i18n, { i18nAdmin } from '../../i18n'
 import { useAuth } from '../../lib/auth'
 import { KonteksLayout, useStatusSidebar } from '../../lib/sidebar'
-import Pesan from '../ui/Pesan'
+import Pesan from '../ui/Alert'
 import Sidebar from './Sidebar'
 import '../../styles/components/layout.css'
 

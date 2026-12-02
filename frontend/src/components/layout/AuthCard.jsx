@@ -2,7 +2,7 @@ import { ChevronLeft } from 'lucide-react'
 import { motion } from 'motion/react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
-import PemilihBahasa from '../ui/PemilihBahasa'
+import PemilihBahasa from '../ui/LanguageSwitcher'
 import '../../styles/components/layout.css'
 
 // Wadah kartu terpusat untuk halaman autentikasi; logo dan bahasa ada di navbar, kecuali varian admin yang berdiri sendiri

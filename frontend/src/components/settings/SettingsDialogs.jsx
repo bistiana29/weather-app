@@ -7,12 +7,12 @@ import { hapusAkun, ubahPassword } from '../../api/pengguna'
 import { getRisiko } from '../../api/publik'
 import { susunPesan } from '../../lib/pesanWa'
 import { cekPassword, PANJANG_PASSWORD_MIN } from '../../lib/validasi'
-import PesanWA, { PesanWASkeleton } from '../PesanWA'
+import PesanWA, { PesanWASkeleton } from '../WaMessage'
 import Button from '../ui/Button'
 import Dialog, { DialogClose } from '../ui/Dialog'
-import Pesan from '../ui/Pesan'
+import Pesan from '../ui/Alert'
 import TextField from '../ui/TextField'
-import '../../styles/components/pengaturan.css'
+import '../../styles/components/settings.css'
 
 // Dialog konfirmasi hapus akun permanen (wajib mengetik kata konfirmasi sesuai bahasa aktif)
 export function DialogHapusAkun({ open, onOpenChange, onTerhapus }) {

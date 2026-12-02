@@ -4,14 +4,14 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { GeoJSON, MapContainer, TileLayer, useMap, useMapEvents } from 'react-leaflet'
 import { useFormat } from '../../lib/format'
-import { WARNA } from '../../lib/gaya'
+import { WARNA } from '../../lib/theme'
 import { PARAMETER, risikoParameter, warnaKategori, warnaRisiko } from '../../lib/kategori'
 import { MEDIA, MEDIA_HOVER, MEDIA_SENTUH, useMediaQuery } from '../../lib/useMediaQuery'
 import Badge from '../ui/Badge'
 import Button from '../ui/Button'
 import Skeleton from '../ui/Skeleton'
 import Tooltip from '../ui/Tooltip'
-import '../../styles/components/peta.css'
+import '../../styles/components/map.css'
 
 const BATAS_TERPILIH = { color: WARNA.navy, weight: 3.5 }
 const BATAS_SOROT = { color: WARNA.biru, weight: 2.5 }

@@ -2,14 +2,14 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { lupaPassword } from '../api/auth'
-import BantuanMock from '../components/BantuanMock'
-import KartuAuth from '../components/layout/KartuAuth'
+import BantuanMock from '../components/MockHint'
+import KartuAuth from '../components/layout/AuthCard'
 import Button from '../components/ui/Button'
-import Pesan from '../components/ui/Pesan'
+import Pesan from '../components/ui/Alert'
 import TextField from '../components/ui/TextField'
 import { teksGalat } from '../api/client'
 import { emailValid } from '../lib/validasi'
-import JudulHalaman from '../components/JudulHalaman'
+import JudulHalaman from '../components/PageTitle'
 
 // Halaman minta tautan reset; pesan sukses dibuat samar agar tidak membocorkan email terdaftar
 export default function LupaPassword() {

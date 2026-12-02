@@ -5,9 +5,9 @@ import { masuk as apiMasuk } from '../../api/auth'
 import { berandaRole, useAuth } from '../../lib/auth'
 import { teksGalat } from '../../api/client'
 import { emailValid } from '../../lib/validasi'
-import BantuanMock from '../BantuanMock'
+import BantuanMock from '../MockHint'
 import Button from '../ui/Button'
-import Pesan from '../ui/Pesan'
+import Pesan from '../ui/Alert'
 import TextField from '../ui/TextField'
 
 // Validasi isian; nilai berupa kunci kamus agar ikut berganti bahasa

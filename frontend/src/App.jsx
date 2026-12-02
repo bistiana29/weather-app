@@ -4,20 +4,20 @@ import { useTranslation } from 'react-i18next'
 import { Tooltip } from 'radix-ui'
 import { createBrowserRouter, Navigate, Outlet, RouterProvider, useLocation, useParams } from 'react-router'
 import AdminLayout from './components/layout/AdminLayout'
-import FooterSitus from './components/layout/FooterSitus'
-import HeaderSitus from './components/layout/HeaderSitus'
+import FooterSitus from './components/layout/SiteFooter'
+import HeaderSitus from './components/layout/SiteHeader'
 import PublicLayout from './components/layout/PublicLayout'
 import UserLayout from './components/layout/UserLayout'
 import ProtectedRoute from './components/ProtectedRoute'
 import { AuthProvider } from './lib/auth'
-import Daftar from './pages/Daftar'
+import Daftar from './pages/Register'
 import Landing from './pages/Landing'
-import LupaPassword from './pages/LupaPassword'
+import LupaPassword from './pages/ForgotPassword'
 import Login, { LoginAdmin } from './pages/Login'
-import Pengaturan from './pages/Pengaturan'
+import Pengaturan from './pages/Settings'
 import ResetPassword from './pages/ResetPassword'
-import TidakDitemukan from './pages/TidakDitemukan'
-import VerifikasiOtp from './pages/VerifikasiOtp'
+import TidakDitemukan from './pages/NotFound'
+import VerifikasiOtp from './pages/VerifyOtp'
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -62,7 +62,7 @@ const router = createBrowserRouter([
     hydrateFallbackElement: <div className="halaman-mandiri" aria-busy="true" />,
     children: [
       { index: true, element: <Landing /> },
-      { path: 'risk-map', lazy: () => import('./pages/PetaRisiko').then(halaman) },
+      { path: 'risk-map', lazy: () => import('./pages/RiskMap').then(halaman) },
       { path: 'risk-map/:parameter', element: <AlihkanPetaLama /> },
       { path: '*', element: <TidakDitemukan /> },
     ],

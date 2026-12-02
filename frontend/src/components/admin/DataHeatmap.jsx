@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { formatRingkas } from '../../lib/tanggal'
 import Skeleton from '../ui/Skeleton'
-import { Istilah } from './ElemenAdmin'
+import { Istilah } from './AdminUI'
 import { LABEL_SUMBER } from './label'
 import '../../styles/pages/Admin.css'
 

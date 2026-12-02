@@ -7,7 +7,7 @@ import { Link } from 'react-router'
 import { getPengaturan } from '../api/pengguna'
 import { useAuth } from '../lib/auth'
 import Button from './ui/Button'
-import '../styles/components/situs.css'
+import '../styles/components/site.css'
 
 const KUNCI_TUTUP = 'pce-kartu-wa-tutup'
 const JEDA_MUNCUL_MS = 6000

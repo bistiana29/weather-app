@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
-import JudulHalaman from '../components/JudulHalaman'
+import JudulHalaman from '../components/PageTitle'
 import Button from '../components/ui/Button'
 import Card from '../components/ui/Card'
 

@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { buatFormat } from '../lib/format'
 import Skeleton from './ui/Skeleton'
-import '../styles/components/pengaturan.css'
+import '../styles/components/settings.css'
 
 // Kerangka gelembung pesan saat data dimuat
 export function PesanWASkeleton() {
