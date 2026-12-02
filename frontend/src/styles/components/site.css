@@ -283,6 +283,18 @@
 
 .peta-navbar-kanan {
   margin-left: auto;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.peta-navbar .peta-navbar-keluar {
+  gap: 6px;
+  padding: 0 12px;
+  color: var(--teks-sekunder);
+}
+
+.peta-navbar .peta-navbar-keluar:hover {
+  color: var(--navy);
 }
 
 /* Kontrol formulir di navbar setinggi 36 px seperti tombol lain; area sentuh tetap 44 px */
@@ -324,7 +336,7 @@
 }
 
 /* Tablet: kontrol turun ke baris kedua bila tidak muat satu baris */
-@media (min-width: 768px) and (max-width: 1139px) {
+@media (min-width: 768px) and (max-width: 1199px) {
   .peta-navbar {
     height: auto;
     min-height: var(--tinggi-navbar);

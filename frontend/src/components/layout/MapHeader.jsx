@@ -1,7 +1,7 @@
-import { Search, X } from 'lucide-react'
+import { LogOut, Search, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link, NavLink } from 'react-router'
+import { Link, NavLink, useNavigate } from 'react-router'
 import { useAuth } from '../../lib/auth'
 import { tautanAkun } from '../../lib/navigasi'
 import { useKelurahan, useStatusPeta } from '../../lib/mapState'
@@ -19,12 +19,18 @@ const BASE = import.meta.env.BASE_URL
 // Navbar khusus Peta Risiko: wordmark, cari kelurahan, parameter, tanggal, bahasa, akun; di mobile cukup wordmark, tombol cari, dan bahasa
 export default function HeaderPeta() {
   const { t } = useTranslation()
-  const { pengguna } = useAuth()
+  const { pengguna, keluar } = useAuth()
+  const navigate = useNavigate()
   const mobile = useMediaQuery(MEDIA.mobile)
   const status = useStatusPeta()
   const { itemCari } = useKelurahan()
   const [cariTerbuka, setCariTerbuka] = useState(false)
   const akun = tautanAkun(pengguna)
+
+  function tanganiKeluar() {
+    keluar()
+    navigate('/')
+  }
 
   // Panel cari mobile tertutup dengan Escape
   useEffect(() => {
@@ -89,9 +95,20 @@ export default function HeaderPeta() {
           <PemilihBahasa />
           {!mobile &&
             (pengguna ? (
-              <NavLink to={akun.to} className="navbar-tautan">
-                {t(akun.label)}
-              </NavLink>
+              <>
+                <NavLink to={akun.to} className="navbar-tautan">
+                  {t(akun.label)}
+                </NavLink>
+                <Button
+                  ukuran="kecil"
+                  variant="hantu"
+                  ikon={LogOut}
+                  className="peta-navbar-keluar"
+                  onClick={tanganiKeluar}
+                >
+                  {t('umum.nav.keluar')}
+                </Button>
+              </>
             ) : (
               <>
                 <NavLink to="/login" className="navbar-tautan">
