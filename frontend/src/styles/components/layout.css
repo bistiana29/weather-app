@@ -161,18 +161,6 @@
   inset: -4px;
 }
 
-.navbar .pilih-bahasa {
-  padding: 2px;
-}
-
-.navbar .pilih-bahasa-tombol {
-  min-height: 30px;
-}
-
-.navbar .pilih-bahasa-tombol::before {
-  inset: -7px 0;
-}
-
 /* Tautan section disembunyikan saat ruang navbar tidak cukup */
 @media (max-width: 1199px) {
   .navbar-bagian {
@@ -718,8 +706,8 @@
 
 /* Layout akun pengguna tanpa sidebar: navbar atas penuh dan wadah konten terpusat */
 .layout-pengguna {
-  --lebar-pengguna: 1200px;
-  --pad-pengguna-x: 32px;
+  --lebar-pengguna: 1280px;
+  --pad-pengguna-x: 80px;
   min-height: 100vh;
   display: flex;
   flex-direction: column;
@@ -736,7 +724,7 @@
 
 .navbar-pengguna .navbar-isi {
   min-height: var(--tinggi-navbar);
-  padding: 10px max(var(--pad-pengguna-x), (100% - var(--lebar-pengguna)) / 2);
+  padding: 8px max(var(--pad-pengguna-x), (100% - var(--lebar-pengguna)) / 2);
 }
 
 .navbar-pengguna-merek {
@@ -795,7 +783,6 @@
 
 .navbar-pengguna-aksi {
   flex-shrink: 0;
-  gap: 8px;
 }
 
 .navbar-pengguna-keluar {
@@ -808,19 +795,18 @@
 
 .layout-pengguna-main {
   flex: 1;
-  width: 100%;
-  max-width: calc(var(--lebar-pengguna) + 2 * var(--pad-pengguna-x));
+  width: min(100% - 2 * var(--pad-pengguna-x), var(--lebar-pengguna));
   margin-inline: auto;
-  padding: 28px var(--pad-pengguna-x) 48px;
+  padding: 36px 0 56px;
 }
 
 @media (max-width: 1023px) {
   .layout-pengguna {
-    --pad-pengguna-x: 24px;
+    --pad-pengguna-x: 48px;
   }
 
   .layout-pengguna-main {
-    padding: 24px var(--pad-pengguna-x) 40px;
+    padding: 28px 0 48px;
   }
 }
 
@@ -850,7 +836,7 @@
   }
 
   .layout-pengguna-main {
-    padding: 18px var(--pad-pengguna-x) 32px;
+    padding: 20px 0 36px;
   }
 }
 

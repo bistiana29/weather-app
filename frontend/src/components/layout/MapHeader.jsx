@@ -92,7 +92,6 @@ export default function HeaderPeta() {
               {cariTerbuka ? <X size={22} aria-hidden="true" /> : <Search size={22} aria-hidden="true" />}
             </button>
           )}
-          <PemilihBahasa />
           {!mobile &&
             (pengguna ? (
               <>
@@ -119,6 +118,7 @@ export default function HeaderPeta() {
                 </Button>
               </>
             ))}
+          <PemilihBahasa />
           {mobile && cariTerbuka && (
             <div id="peta-cari-mobile" className="peta-cari-mobile" role="search">
               {cari(true)}

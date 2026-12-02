@@ -853,7 +853,7 @@
 .pilih-bahasa {
   display: inline-flex;
   flex-shrink: 0;
-  padding: 3px;
+  padding: 2px;
   border: 1px solid var(--garis);
   border-radius: var(--radius-pill);
   background: var(--permukaan-2);
@@ -861,7 +861,7 @@
 
 .pilih-bahasa-tombol {
   min-width: var(--target-sentuh);
-  min-height: 38px;
+  min-height: 30px;
   padding: 0 10px;
   border: 0;
   border-radius: var(--radius-pill);
@@ -882,7 +882,7 @@
 .pilih-bahasa-tombol::before {
   content: '';
   position: absolute;
-  inset: -3px 0;
+  inset: -7px 0;
 }
 
 .pilih-bahasa-tombol[aria-pressed='true'] {

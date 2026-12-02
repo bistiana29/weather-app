@@ -75,7 +75,6 @@ export default function HeaderSitus() {
           <Button as={Link} to={urlPeta({ date: besok })} ukuran="kecil" ikonKanan={ArrowRight} className="lb-aksi-peta">
             {t('landingBaru.nav.peta')}
           </Button>
-          <PemilihBahasa />
           <button
             type="button"
             className="tombol-ikon lb-menu-tombol"
@@ -86,6 +85,7 @@ export default function HeaderSitus() {
           >
             {menuTerbuka ? <X size={22} aria-hidden="true" /> : <Menu size={22} aria-hidden="true" />}
           </button>
+          <PemilihBahasa />
           {menuTerbuka && (
             <nav id="lb-menu-ringkas" className="lb-menu-ringkas" aria-label={t('umum.nav.navigasiUtama')}>
               {tautan('lb-menu-ringkas-tautan', tutup)}
