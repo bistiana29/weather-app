@@ -353,41 +353,6 @@
   text-overflow: ellipsis;
 }
 
-.sidebar-profil {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 10px;
-  border-radius: var(--radius-sedang);
-  background: var(--tint);
-  border: 1px solid var(--garis);
-}
-
-.sidebar-profil.ciut {
-  padding: 4px;
-}
-
-.sidebar-profil-nama {
-  font-weight: 600;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.avatar {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 36px;
-  height: 36px;
-  flex-shrink: 0;
-  border-radius: 50%;
-  background: var(--biru-muda);
-  color: var(--navy);
-  font-weight: 700;
-  font-size: 13px;
-}
-
 /* Pegangan tarik lebar sidebar */
 .sidebar-pegangan {
   position: absolute;
@@ -472,6 +437,7 @@
 .navbar-aplikasi.nada-terang {
   background: var(--permukaan);
   border-bottom-color: var(--garis);
+  box-shadow: var(--shadow-1);
 }
 
 .navbar-aplikasi.nada-gelap {
@@ -750,80 +716,184 @@
   }
 }
 
-/* Header konten bersama: judul di kiri, kontrol di kanan dalam satu baris */
-.page-header {
+/* Layout akun pengguna tanpa sidebar: navbar atas penuh dan wadah konten terpusat */
+.layout-pengguna {
+  --lebar-pengguna: 1200px;
+  --pad-pengguna-x: 32px;
+  min-height: 100vh;
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px 20px;
-  margin-bottom: 20px;
+  flex-direction: column;
+  background: var(--latar);
 }
 
-.page-header-kiri {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  flex: 1 1 auto;
-  min-width: 0;
-}
-
-.page-header-toggle {
-  border: 1px solid var(--garis);
+.navbar-pengguna {
+  height: auto;
+  min-height: var(--tinggi-navbar);
+  border-bottom: 1px solid var(--garis);
   background: var(--permukaan);
+  box-shadow: var(--shadow-1);
 }
 
-.page-header-toggle:hover {
-  background: var(--sorot-muda);
+.navbar-pengguna .navbar-isi {
+  min-height: var(--tinggi-navbar);
+  padding: 10px max(var(--pad-pengguna-x), (100% - var(--lebar-pengguna)) / 2);
 }
 
-.page-header-teks {
-  min-width: 0;
-}
-
-.page-header-teks h1 {
-  font-size: var(--fs-judul);
-  text-wrap: balance;
-}
-
-.page-header-sub {
-  display: flex;
-  flex-wrap: wrap;
+.navbar-pengguna-merek {
+  display: inline-flex;
   align-items: center;
-  gap: 4px 8px;
-  margin-top: 2px;
-  font-size: var(--fs-kecil);
-  color: var(--teks-sekunder);
-}
-
-.page-header-kontrol {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 10px;
+  min-height: var(--target-sentuh);
   flex-shrink: 0;
 }
 
-/* Di bawah 1024 px kontrol turun ke baris kedua; di mobile search memenuhi lebar */
+.navbar-pengguna-merek img {
+  display: block;
+  width: auto;
+  height: 32px;
+}
+
+.navbar-pengguna-teks {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding-left: 16px;
+  border-left: 1px solid var(--garis);
+}
+
+.navbar-pengguna-teks h1 {
+  overflow: hidden;
+  font-family: var(--font-heading);
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.25;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* Subjudul tampil saat di paling atas dan menyusut halus saat digulir */
+.navbar-pengguna-sub {
+  display: grid;
+  grid-template-rows: 1fr;
+  opacity: 1;
+  transition:
+    grid-template-rows var(--durasi-sedang) var(--easing),
+    opacity var(--durasi-sedang) var(--easing);
+}
+
+.navbar-pengguna-sub p {
+  overflow: hidden;
+  min-height: 0;
+  font-size: var(--fs-kecil);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--teks-sekunder);
+}
+
+.navbar-pengguna.menyusut .navbar-pengguna-sub {
+  grid-template-rows: 0fr;
+  opacity: 0;
+}
+
+.navbar-pengguna-aksi {
+  flex-shrink: 0;
+  gap: 8px;
+}
+
+.navbar-pengguna-keluar {
+  color: var(--teks-sekunder);
+}
+
+.navbar-pengguna-keluar:hover {
+  color: var(--navy);
+}
+
+.layout-pengguna-main {
+  flex: 1;
+  width: 100%;
+  max-width: calc(var(--lebar-pengguna) + 2 * var(--pad-pengguna-x));
+  margin-inline: auto;
+  padding: 28px var(--pad-pengguna-x) 48px;
+}
+
 @media (max-width: 1023px) {
-  .page-header {
-    flex-wrap: wrap;
+  .layout-pengguna {
+    --pad-pengguna-x: 24px;
   }
 
-  .page-header-kontrol {
-    flex: 1 1 100%;
-    justify-content: flex-start;
+  .layout-pengguna-main {
+    padding: 24px var(--pad-pengguna-x) 40px;
+  }
+}
+
+/* Layar sempit & tablet: judul turun ke baris kedua agar tombol aksi tetap lega */
+@media (max-width: 959px) {
+  .navbar-pengguna .navbar-isi {
     flex-wrap: wrap;
+    row-gap: 8px;
+  }
+
+  .navbar-pengguna-teks {
+    order: 3;
+    flex-basis: 100%;
+    padding: 8px 0 0;
+    border-left: 0;
+    border-top: 1px solid var(--garis);
+  }
+
+  .navbar-pengguna-sub {
+    display: none;
   }
 }
 
 @media (max-width: 767px) {
-  .page-header {
-    margin-bottom: 16px;
+  .layout-pengguna {
+    --pad-pengguna-x: 16px;
   }
 
-  .page-header-kontrol .cari {
-    flex: 1 1 100%;
-    order: -1;
+  .layout-pengguna-main {
+    padding: 18px var(--pad-pengguna-x) 32px;
+  }
+}
+
+/* Mobile: tombol Peta Risiko & Keluar menjadi tombol ikon ringkas dengan target sentuh 44px */
+@media (max-width: 639px) {
+  .navbar-pengguna-merek img {
+    height: 28px;
+  }
+
+  .navbar-pengguna-teks h1 {
+    font-size: 1rem;
+    white-space: normal;
+  }
+
+  .navbar-pengguna-aksi {
+    gap: 6px;
+  }
+
+  .navbar-pengguna-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .navbar-pengguna .navbar-pengguna-peta,
+  .navbar-pengguna .navbar-pengguna-keluar {
+    width: 36px;
+    padding: 0;
+    gap: 0;
+  }
+
+  .navbar-pengguna .navbar-pengguna-peta::after,
+  .navbar-pengguna .navbar-pengguna-keluar::after {
+    inset: -4px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .navbar-pengguna-sub {
+    transition: none;
   }
 }
 

@@ -2,15 +2,14 @@
   display: flex;
   flex-direction: column;
   gap: 20px;
-  max-width: 1200px;
 }
 
-/* Grid dua kolom: pengaturan di kiri, simulasi di kanan */
+/* Grid dua kolom lega: pengaturan di kiri, simulasi pesan di kanan */
 .pengaturan-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(320px, 400px);
+  grid-template-columns: minmax(0, 1.45fr) minmax(340px, 420px);
   align-items: start;
-  gap: var(--jarak-bento);
+  gap: 24px;
 }
 
 .pengaturan-kiri {
@@ -22,8 +21,12 @@
 
 .pengaturan-kanan {
   position: sticky;
-  top: 24px;
+  top: calc(var(--tinggi-navbar) + 24px);
   min-width: 0;
+}
+
+.simulasi-peta {
+  width: 100%;
 }
 
 .bagian {
@@ -171,7 +174,7 @@
 }
 
 /* Tablet: simulasi turun ke bawah */
-@media (max-width: 1279px) {
+@media (max-width: 1023px) {
   .pengaturan-grid {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -202,7 +205,7 @@
   }
 
   .pengaturan-aksi.mengambang {
-    bottom: calc(var(--tinggi-nav-bawah) + 10px);
+    bottom: 16px;
   }
 
   .pengaturan-aksi-status {
