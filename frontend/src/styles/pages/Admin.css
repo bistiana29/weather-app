@@ -1320,9 +1320,8 @@ td.heatmap-sel {
 
 .kartu-sumber-bawah {
   display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 12px;
+  flex-direction: column;
+  gap: 10px;
   margin-top: auto;
   padding-top: 4px;
 }
@@ -1333,14 +1332,21 @@ td.heatmap-sel {
 }
 
 .kartu-sumber-gagal,
-.kartu-sumber-garis {
+.kartu-sumber-kelengkapan {
   display: flex;
   flex-direction: column;
   gap: 4px;
 }
 
-.kartu-sumber-garis {
-  align-items: flex-end;
+.kartu-sumber-status {
+  align-items: flex-start;
+  font-size: var(--fs-kecil);
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+}
+
+.kartu-sumber-status svg {
+  margin-top: 1px;
 }
 
 .kartu-sumber-gagal .angka-utama {
@@ -1360,24 +1366,6 @@ td.heatmap-sel {
   border-radius: 10px;
   background: var(--peringatan-muda);
   color: var(--peringatan);
-}
-
-.garis-baris {
-  width: 96px;
-  height: 28px;
-  overflow: visible;
-}
-
-.garis-baris polyline {
-  fill: none;
-  stroke: var(--biru);
-  stroke-width: 1.5;
-  stroke-linejoin: round;
-  stroke-linecap: round;
-}
-
-.garis-baris circle {
-  fill: var(--galat);
 }
 
 /* Data: kualitas, satu baris per pemeriksaan */

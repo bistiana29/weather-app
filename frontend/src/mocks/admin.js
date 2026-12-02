@@ -10,21 +10,16 @@ const JAM_HARI_INI = 13
 const wib = (tanggal, jam) => `${tanggal}T${jam}:00+07:00`
 const hariIni = (jam) => wib(TANGGAL_RUN, jam)
 
-// Jam (0–23) run per jam yang berhasil dan gagal dalam 24 jam terakhir (13.00 kemarin s.d. 12.00 hari ini)
+// Jumlah baris tersimpan per jam dalam 24 jam terakhir (13.00 kemarin s.d. 12.00 hari ini)
 const URUTAN_JAM = Array.from({ length: 24 }, (_, i) => (13 + i) % 24)
-function batangPerJam({ berhasil, gagal = [], baris }) {
+function barisPerJam(kurang = {}) {
   return URUTAN_JAM.map((jam) => ({
-    jam: `${String(jam).padStart(2, '0')}.07`,
-    baris: berhasil.includes(jam) ? (typeof baris === 'function' ? baris(jam) : baris) : 0,
-    gagal: gagal.includes(jam),
+    jam: `${String(jam).padStart(2, '0')}.00`,
+    baris: kurang[jam] ?? JUMLAH_KELURAHAN,
   }))
 }
 
-const SEMUA_JAM = URUTAN_JAM
-// Open-Meteo diambil bila ≥ 2,5 jam sejak run berhasil terakhir, sehingga tiap run membawa 3 jam data
-const TIAP_3_JAM = (mulai) => URUTAN_JAM.filter((j) => (j - mulai + 24) % 3 === 0)
-
-// Status pengambilan tiap sumber, dengan batang baris per jam (atau per hari untuk BMKG)
+// Status pengambilan tiap sumber beserta kelengkapan baris per jam 24 jam terakhir
 export const STATUS_SUMBER = [
   {
     sumber: 'nasa',
@@ -32,8 +27,7 @@ export const STATUS_SUMBER = [
     run_berhasil_terakhir: hariIni('12:07'),
     data_terbaru: hariIni('12:00'),
     gagal_24_jam: 0,
-    satuan_batang: 'baris per jam',
-    batang: batangPerJam({ berhasil: SEMUA_JAM, baris: JUMLAH_KELURAHAN }),
+    baris_per_jam: barisPerJam(),
   },
   {
     sumber: 'om_cuaca',
@@ -41,8 +35,7 @@ export const STATUS_SUMBER = [
     run_berhasil_terakhir: hariIni('10:07'),
     data_terbaru: hariIni('10:00'),
     gagal_24_jam: 0,
-    satuan_batang: 'baris per jam',
-    batang: batangPerJam({ berhasil: TIAP_3_JAM(10), baris: JUMLAH_KELURAHAN * 3 }),
+    baris_per_jam: barisPerJam(),
   },
   {
     sumber: 'om_prakiraan',
@@ -51,8 +44,7 @@ export const STATUS_SUMBER = [
     data_terbaru: hariIni('12:00'),
     gagal_24_jam: 2,
     pesan: 'HTTP 429 (kuota terlampaui) pada run 10.07 dan 11.07',
-    satuan_batang: 'baris per jam',
-    batang: batangPerJam({ berhasil: [...TIAP_3_JAM(7).filter((j) => j !== 10), 12], gagal: [10, 11], baris: (j) => (j === 12 ? JUMLAH_KELURAHAN * 5 : JUMLAH_KELURAHAN * 3) }),
+    baris_per_jam: barisPerJam({ 10: 0, 11: 0 }),
   },
   {
     sumber: 'om_udara',
@@ -60,8 +52,7 @@ export const STATUS_SUMBER = [
     run_berhasil_terakhir: hariIni('11:07'),
     data_terbaru: hariIni('11:00'),
     gagal_24_jam: 0,
-    satuan_batang: 'baris per jam',
-    batang: batangPerJam({ berhasil: TIAP_3_JAM(11), baris: JUMLAH_KELURAHAN * 3 }),
+    baris_per_jam: barisPerJam(),
   },
   {
     sumber: 'bmkg',
@@ -69,11 +60,6 @@ export const STATUS_SUMBER = [
     run_berhasil_terakhir: wib('2026-12-01', '09:15'),
     data_terbaru: wib('2026-11-30', '00:00'),
     gagal_24_jam: 0,
-    satuan_batang: 'baris per hari',
-    batang: Array.from({ length: 14 }, (_, i) => {
-      const t = new Date(Date.UTC(2026, 10, 19 + i)).toISOString().slice(0, 10)
-      return { jam: `${Number(t.slice(8))}/${Number(t.slice(5, 7))}`, baris: t <= '2026-11-30' ? 3 : 0, gagal: false }
-    }),
   },
 ]
 

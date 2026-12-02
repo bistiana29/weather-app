@@ -105,34 +105,22 @@ function BarisKualitas({ k }) {
   )
 }
 
-const LEBAR = 96
-const TINGGI = 28
+const BARIS_LENGKAP = 153
 const ringkasWaktu = (iso) => formatWaktuWib(iso).replace(' 2026', '').replace(' WIB', '')
 
-// Garis kecil jumlah baris per jam 24 jam terakhir; titik merah menandai run gagal
-function GarisBaris({ batang }) {
-  const maks = Math.max(...batang.map((b) => b.baris), 1)
-  const titik = batang.map((b, i) => ({ x: (i / (batang.length - 1)) * LEBAR, y: TINGGI - 2 - (b.baris / maks) * (TINGGI - 4), gagal: b.gagal }))
-  const gagal = batang.filter((b) => b.gagal).map((b) => b.jam)
-  const total = batang.reduce((n, b) => n + b.baris, 0)
-  return (
-    <svg
-      className="garis-baris"
-      viewBox={`-3 -3 ${LEBAR + 6} ${TINGGI + 6}`}
-      role="img"
-      aria-label={`${angka(total)} baris dalam 24 jam terakhir${gagal.length ? `; run gagal pukul ${gagal.join(', ')}` : ''}`}
-    >
-      <polyline points={titik.map((t) => `${t.x},${t.y}`).join(' ')} />
-      {titik.filter((t) => t.gagal).map((t) => (
-        <circle key={t.x} cx={t.x} cy={t.y} r="2.6" />
-      ))}
-    </svg>
-  )
+// Hitung status kelengkapan 24 jam terakhir dari jumlah baris tiap jam
+function kelengkapan24Jam(barisPerJam = []) {
+  const total = barisPerJam.length
+  const kurang = barisPerJam.filter((b) => b.baris < BARIS_LENGKAP)
+  const lengkap = total - kurang.length
+  if (!kurang.length) return { status: 'berhasil', teks: `${lengkap}/${total} jam lengkap` }
+  return { status: 'peringatan', teks: `${lengkap}/${total} jam lengkap · kurang di ${kurang.map((b) => b.jam).join(', ')}` }
 }
 
 // Kartu status pengambilan per jam satu sumber
 function KartuSumber({ kode, data, memuat }) {
   const bermasalah = data && data.status !== 'berhasil'
+  const kelengkapan = data ? kelengkapan24Jam(data.baris_per_jam) : null
   return (
     <motion.section variants={VARIAN_KARTU} className="span-kecil" aria-label={LABEL_SUMBER[kode]}>
       <Card className={`admin-kartu kartu-sumber ${bermasalah ? 'bermasalah' : ''}`}>
@@ -174,9 +162,9 @@ function KartuSumber({ kode, data, memuat }) {
                   <span className={`angka-utama ${data.gagal_24_jam ? 'ada-gagal' : ''}`}>{data.gagal_24_jam}</span>
                 )}
               </div>
-              <div className="kartu-sumber-garis">
-                <span className="kartu-sumber-label">Baris/jam</span>
-                <GarisBaris batang={data.batang} />
+              <div className="kartu-sumber-kelengkapan">
+                <span className="kartu-sumber-label">Kelengkapan 24 jam</span>
+                <TeksStatus status={kelengkapan.status} label={kelengkapan.teks} className="kartu-sumber-status" />
               </div>
             </div>
           </>
