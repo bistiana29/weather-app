@@ -1,5 +1,6 @@
 import { Accordion } from 'radix-ui'
 import { ArrowRight, CloudSun, Mail, MapPinned, Minus, Plus, RadioTower, Satellite } from 'lucide-react'
+import { motion, useReducedMotion } from 'motion/react'
 import { Trans, useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router'
 import { IKON_PARAMETER } from '../map/weatherIcons'
@@ -12,6 +13,7 @@ import Skeleton from '../ui/Skeleton'
 import { buatFormat, useFormat } from '../../lib/format'
 import { PARAMETER, PARAMETER_PETA, urlPeta } from '../../lib/kategori'
 import { EMAIL_KONTAK, LANGKAH, PERTANYAAN } from '../../lib/landing'
+import { VARIAN_ITEM, VARIAN_MUNCUL, VARIAN_STAGGER, VIEWPORT_GULIR } from '../../lib/theme'
 import '../../styles/pages/Landing.css'
 
 // Bagian-bagian beranda (section di bawah hero); menerima data dari useDataLanding
@@ -62,7 +64,7 @@ function FragmenLangkah({ kunci, geojson, risikoHujan, besok }) {
         <PetaMini geojson={geojson} risiko={risikoHujan} parameter="hujan" label="" />
       </div>
     ) : (
-      <Skeleton height={120} radius={12} />
+      <Skeleton height="100%" radius={12} />
     )
   }
   // Pesan WhatsApp selalu berbahasa Indonesia
@@ -71,7 +73,7 @@ function FragmenLangkah({ kunci, geojson, risikoHujan, besok }) {
     <div className="fragmen-pesan" lang="id">
       <p className="fragmen-pesan-judul">{tId('pesanWa.judul')}</p>
       <p>{tId('pesanWa.sub', { tanggal: buatFormat(tId, 'id').tanggalRingkas(besok) })}</p>
-      <span className="fragmen-pesan-jam">12.00</span>
+      <span className="fragmen-pesan-jam">12.00 WIB</span>
     </div>
   )
 }
@@ -133,9 +135,10 @@ export function PencarianKelurahan({ data }) {
 // Bento tentang sistem: cakupan wilayah (dengan peta batas), sumber data, pembaruan dan keterbatasan
 export function TentangGrid({ data }) {
   const { t } = useTranslation()
+  const kurangiGerak = useReducedMotion()
   return (
-    <div className="tentang-grid">
-      <Card variant="sorotan" className="tentang-kartu tentang-cakupan">
+    <motion.div className="tentang-grid" variants={VARIAN_STAGGER} initial={kurangiGerak ? false : 'awal'} whileInView="tampil" viewport={VIEWPORT_GULIR}>
+      <Card as={motion.div} variants={VARIAN_ITEM} variant="sorotan" className="tentang-kartu tentang-cakupan">
         <h3>{t('landing.tentang.cakupanJudul')}</h3>
         <div className="tentang-cakupan-isi">
           <div className="tentang-angka">
@@ -154,7 +157,7 @@ export function TentangGrid({ data }) {
         </div>
         <p className="tentang-cakupan-teks">{t('landing.tentang.cakupanTeks')}</p>
       </Card>
-      <Card className="tentang-kartu tentang-sumber">
+      <Card as={motion.div} variants={VARIAN_ITEM} className="tentang-kartu tentang-sumber">
         <h3>{t('landing.tentang.sumberJudul')}</h3>
         <p>{t('landing.tentang.sumberTeks')}</p>
         <ul className="tentang-label">
@@ -170,46 +173,48 @@ export function TentangGrid({ data }) {
           ))}
         </ul>
       </Card>
-      <Card className="tentang-kartu tentang-batas">
+      <Card as={motion.div} variants={VARIAN_ITEM} className="tentang-kartu tentang-batas">
         <h3>{t('landing.tentang.batasJudul')}</h3>
         <p>{t('landing.tentang.batasTeks')}</p>
       </Card>
-    </div>
+    </motion.div>
   )
 }
 
 // Empat langkah cara kerja dengan potongan UI nyata di kaki tiap langkah
 export function LangkahKerja({ data }) {
   const { t } = useTranslation()
+  const kurangiGerak = useReducedMotion()
   return (
-    <ol className="cara-kerja-langkah">
+    <motion.ol className="cara-kerja-langkah" variants={VARIAN_STAGGER} initial={kurangiGerak ? false : 'awal'} whileInView="tampil" viewport={VIEWPORT_GULIR}>
       {LANGKAH.map(({ kunci, ikon: Ikon }, i) => (
-        <li key={kunci} className="langkah">
+        <motion.li key={kunci} className="langkah" variants={VARIAN_ITEM}>
           <span className="langkah-simpul" aria-hidden="true">
             <Ikon size={26} />
           </span>
           <span className="langkah-nomor">{t('landing.cara.langkahKe', { n: i + 1 })}</span>
           <h3>{t(`landing.cara.${kunci}.judul`)}</h3>
           <p>{t(`landing.cara.${kunci}.teks`)}</p>
-          <div className="langkah-fragmen" aria-hidden="true">
+          <div className={`langkah-fragmen${kunci === 'petakan' ? ' langkah-fragmen-peta' : ''}`} aria-hidden="true">
             <FragmenLangkah kunci={kunci} geojson={data.geojson} risikoHujan={data.risikoHujan} besok={data.besok} />
           </div>
-        </li>
+        </motion.li>
       ))}
-    </ol>
+    </motion.ol>
   )
 }
 
 // Grid empat parameter: hujan di kiri, tiga kartu ringkas di kanan
 export function ParameterGrid({ data }) {
+  const kurangiGerak = useReducedMotion()
   return (
-    <div className="parameter-grid">
+    <motion.div className="parameter-grid" variants={VARIAN_STAGGER} initial={kurangiGerak ? false : 'awal'} whileInView="tampil" viewport={VIEWPORT_GULIR}>
       {PARAMETER_PETA.map((p) => (
-        <div key={p} className={`parameter-sel parameter-sel-${p}`}>
+        <motion.div key={p} className={`parameter-sel parameter-sel-${p}`} variants={VARIAN_ITEM}>
           <KartuParameter parameter={p} besok={data.besok} />
-        </div>
+        </motion.div>
       ))}
-    </div>
+    </motion.div>
   )
 }
 
@@ -237,7 +242,7 @@ export function LangkahPeringatan({ data }) {
 export function PanelPesanWA({ data }) {
   const { t } = useTranslation()
   return (
-    <div className="peringatan-pesan">
+    <motion.div className="peringatan-pesan" variants={VARIAN_ITEM}>
       <div className="peringatan-obrolan-kepala" aria-hidden="true">
         <span className="peringatan-obrolan-avatar">
           <img src={`${import.meta.env.BASE_URL}LogoOg.svg`} alt="" width="26" height="26" />
@@ -250,16 +255,17 @@ export function PanelPesanWA({ data }) {
       <div className="peringatan-obrolan-isi">
         {data.contohPesan ? <PesanWA pesan={data.contohPesan} tgl={data.besok} label={t('landing.wa.contohAria')} /> : <PesanWASkeleton />}
       </div>
-    </div>
+    </motion.div>
   )
 }
 
 // Kartu kontak email dan daftar accordion FAQ (tinggi kartu mengikuti daftar)
 export function IsiFaq() {
   const { t } = useTranslation()
+  const kurangiGerak = useReducedMotion()
   return (
     <>
-      <aside className="faq-ajakan" aria-labelledby="faq-ajakan-judul">
+      <motion.aside className="faq-ajakan" aria-labelledby="faq-ajakan-judul" variants={VARIAN_MUNCUL} initial={kurangiGerak ? false : 'awal'} whileInView="tampil" viewport={VIEWPORT_GULIR}>
         <Card variant="sorotan" className="faq-ajakan-kartu">
           <div className="faq-ajakan-isi">
             <span className="faq-ajakan-ikon" aria-hidden="true">
@@ -280,8 +286,8 @@ export function IsiFaq() {
             {t('landing.faq.ajakan.tombol')}
           </Button>
         </Card>
-      </aside>
-      <div className="faq-isi">
+      </motion.aside>
+      <motion.div className="faq-isi" variants={VARIAN_MUNCUL} initial={kurangiGerak ? false : 'awal'} whileInView="tampil" viewport={VIEWPORT_GULIR}>
         <Accordion.Root type="single" collapsible defaultValue={PERTANYAAN[0]} className="faq-daftar">
           {PERTANYAAN.map((k) => (
             <Accordion.Item key={k} value={k} className="faq-item">
@@ -302,7 +308,7 @@ export function IsiFaq() {
             </Accordion.Item>
           ))}
         </Accordion.Root>
-      </div>
+      </motion.div>
     </>
   )
 }

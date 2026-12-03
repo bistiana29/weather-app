@@ -543,7 +543,7 @@
   color: var(--biru);
 }
 
-/* Cara kerja: section navy, empat simpul tersambung satu garis dengan denyut yang berjalan di atasnya */
+/* Cara kerja: section navy, empat simpul tersambung garis horizontal rapi */
 .cara-kerja {
   background: var(--navy);
   color: var(--putih);
@@ -560,59 +560,14 @@
 
 .cara-kerja-langkah {
   --simpul: 64px;
+  --gap-langkah: 24px;
   position: relative;
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 24px;
+  gap: var(--gap-langkah);
   margin: 0;
   padding: 0;
   list-style: none;
-}
-
-/* Garis penghubung dari pusat simpul pertama ke pusat simpul terakhir */
-.cara-kerja-langkah::before {
-  content: '';
-  position: absolute;
-  top: calc(var(--simpul) / 2 - 1px);
-  left: calc(var(--simpul) / 2);
-  right: calc((100% - 72px) / 4 - var(--simpul) / 2);
-  height: 2px;
-  background: rgba(160, 224, 239, 0.3);
-}
-
-.cara-kerja-langkah::after {
-  content: '';
-  position: absolute;
-  top: calc(var(--simpul) / 2 - 4px);
-  left: calc(var(--simpul) / 2);
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--langit);
-  animation: denyut-alur 3.2s var(--easing-halus) infinite;
-}
-
-@keyframes denyut-alur {
-  from {
-    left: calc(var(--simpul) / 2);
-    opacity: 0;
-  }
-  12% {
-    opacity: 1;
-  }
-  88% {
-    opacity: 1;
-  }
-  to {
-    left: calc(100% - (100% - 72px) / 4 + var(--simpul) / 2 - 8px);
-    opacity: 0;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .cara-kerja-langkah::after {
-    display: none;
-  }
 }
 
 .langkah {
@@ -621,12 +576,28 @@
   flex-direction: column;
   align-items: flex-start;
   gap: 10px;
+  height: 100%;
+}
+
+/* Garis penghubung horizontal sejajar dari simpul ke simpul berikutnya */
+.langkah:not(:last-child)::before {
+  content: '';
+  position: absolute;
+  top: calc(var(--simpul) / 2 - 1px);
+  left: var(--simpul);
+  right: calc(-1 * var(--gap-langkah));
+  height: 2px;
+  background: rgba(160, 224, 239, 0.34);
+  pointer-events: none;
 }
 
 .langkah-simpul {
+  position: relative;
+  z-index: 1;
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  flex-shrink: 0;
   width: var(--simpul);
   height: var(--simpul);
   margin-bottom: 14px;
@@ -639,6 +610,7 @@
 .langkah-nomor {
   font-size: var(--fs-kecil);
   font-weight: 600;
+  font-variant-numeric: tabular-nums;
   color: var(--langit);
 }
 
@@ -646,24 +618,28 @@
   font-size: var(--fs-h3-landing);
 }
 
-/* Potongan UI di kaki tiap langkah: panel navy gelap setinggi sama, isi produk nyata */
+.langkah > p {
+  margin-bottom: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Potongan UI di kaki tiap langkah: panel navy gelap setinggi sama, sejajar di bawah */
 .langkah-fragmen {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
   width: 100%;
-  height: 152px;
+  height: 180px;
   margin-top: auto;
-  padding: 14px;
+  padding: 14px 16px;
   border: 1px solid rgba(160, 224, 239, 0.2);
   border-radius: var(--radius-sedang);
   background: var(--navy-gelap);
   overflow: hidden;
 }
 
-.langkah {
-  height: 100%;
-}
-
-.langkah > p {
-  margin-bottom: 8px;
+.langkah-fragmen-peta {
+  padding: 6px 8px;
 }
 
 .fragmen-daftar {
@@ -674,6 +650,7 @@
   padding: 0;
   list-style: none;
   font-size: var(--fs-kecil);
+  font-variant-numeric: tabular-nums;
   color: var(--putih);
 }
 
@@ -690,19 +667,33 @@
 
 .fragmen-meta {
   margin-left: auto;
+  font-variant-numeric: tabular-nums;
   color: var(--biru-muda);
 }
 
 .fragmen-peta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+}
+
+.fragmen-peta .peta-mini-wadah,
+.fragmen-peta .peta-mini {
+  width: 100%;
   height: 100%;
 }
 
 .fragmen-pesan {
-  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
   height: 100%;
   padding: 12px 14px;
   border-radius: 4px 14px 14px 14px;
   background: var(--putih);
+  font-variant-numeric: tabular-nums;
 }
 
 .landing .fragmen-pesan p {
@@ -717,10 +708,10 @@
 }
 
 .fragmen-pesan-jam {
-  position: absolute;
-  right: 12px;
-  bottom: 10px;
+  margin-top: auto;
+  align-self: flex-end;
   font-size: var(--fs-kecil);
+  font-variant-numeric: tabular-nums;
   color: var(--teks-sekunder);
 }
 
@@ -1274,12 +1265,15 @@
 
   .cara-kerja-langkah {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 40px 24px;
+    gap: 40px var(--gap-langkah);
   }
 
-  .cara-kerja-langkah::before,
-  .cara-kerja-langkah::after {
+  .langkah:nth-child(2n)::before {
     display: none;
+  }
+
+  .langkah-fragmen {
+    height: 196px;
   }
 }
 
@@ -1316,6 +1310,20 @@
 
   .cara-kerja-langkah {
     grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+  }
+
+  .langkah::before {
+    display: none;
+  }
+
+  .langkah + .langkah {
+    padding-top: 28px;
+    border-top: 1px solid rgba(160, 224, 239, 0.16);
+  }
+
+  .langkah-fragmen {
+    height: 180px;
   }
 
   .faq-pemicu {

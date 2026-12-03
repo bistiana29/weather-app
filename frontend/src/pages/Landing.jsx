@@ -14,7 +14,14 @@ import {
   PencarianKelurahan,
   TentangGrid,
 } from '../components/landing/LandingSections'
-import { VARIAN_GRID, VARIAN_KARTU } from '../lib/theme'
+import {
+  VARIAN_GRID,
+  VARIAN_ITEM,
+  VARIAN_KARTU,
+  VARIAN_MUNCUL,
+  VARIAN_STAGGER,
+  VIEWPORT_GULIR,
+} from '../lib/theme'
 import { useFormat } from '../lib/format'
 import { JENIS_KEJADIAN, urlPeta } from '../lib/kategori'
 import { useDataLanding } from '../lib/landing'
@@ -62,6 +69,7 @@ function HeroRingkas({ data }) {
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] })
   const y = useTransform(scrollYProgress, [0, 1], ['0%', '18%'])
   const skala = useTransform(scrollYProgress, [0, 1], [1.04, 1.12])
+  const pudarGulir = useTransform(scrollYProgress, [0, 0.38], [1, 0])
 
   return (
     <section ref={ref} id="beranda" className="lb-hero" aria-labelledby="lb-hero-judul">
@@ -104,10 +112,10 @@ function HeroRingkas({ data }) {
             </a>
           </motion.div>
         </motion.div>
-        <a href="#about" className="lb-hero-gulir">
+        <motion.a href="#about" className="lb-hero-gulir" style={kurangiGerak ? undefined : { opacity: pudarGulir }}>
           <ChevronDown size={20} aria-hidden="true" />
           {t('landingBaru.hero.gulir')}
-        </a>
+        </motion.a>
       </div>
     </section>
   )
@@ -118,6 +126,19 @@ export default function Landing() {
   const data = useDataLanding()
   const { hash } = useLocation()
   const { t } = useTranslation()
+  const kurangiGerak = useReducedMotion()
+  const animMuncul = {
+    variants: VARIAN_MUNCUL,
+    initial: kurangiGerak ? false : 'awal',
+    whileInView: 'tampil',
+    viewport: VIEWPORT_GULIR,
+  }
+  const animStagger = {
+    variants: VARIAN_STAGGER,
+    initial: kurangiGerak ? false : 'awal',
+    whileInView: 'tampil',
+    viewport: VIEWPORT_GULIR,
+  }
 
   // Tautan menu dari halaman lain (/#about) menggulir ke section tujuan setelah beranda tampil
   useEffect(() => {
@@ -133,10 +154,10 @@ export default function Landing() {
 
       <section id="about" className="bagian-landing tentang" aria-labelledby="lb-about-judul">
         <div className="wrap">
-          <div className="bagian-kepala-landing">
+          <motion.div className="bagian-kepala-landing" {...animMuncul}>
             <h2 id="lb-about-judul">{t('landing.tentang.judul')}</h2>
             <p>{t('landing.tentang.teks')}</p>
-          </div>
+          </motion.div>
           <TentangGrid data={data} />
         </div>
       </section>
@@ -144,42 +165,42 @@ export default function Landing() {
       <div id="how-it-works">
         <section className="bagian-landing cara-kerja" aria-labelledby="lb-cara-judul">
           <div className="wrap">
-            <div className="bagian-kepala-landing">
+            <motion.div className="bagian-kepala-landing" {...animMuncul}>
               <h2 id="lb-cara-judul">{t('landing.cara.judul')}</h2>
               <p>{t('landing.cara.teks')}</p>
-            </div>
+            </motion.div>
             <LangkahKerja data={data} />
           </div>
         </section>
 
         <section className="bagian-landing peringatan" aria-labelledby="lb-wa-judul">
-          <div className="wrap peringatan-wrap">
-            <div className="peringatan-teks">
+          <motion.div className="wrap peringatan-wrap" {...animStagger}>
+            <motion.div className="peringatan-teks" variants={VARIAN_ITEM}>
               <h2 id="lb-wa-judul">{t('landing.wa.judul')}</h2>
               <p>{t('landing.wa.teks')}</p>
               <LangkahPeringatan data={data} />
-            </div>
+            </motion.div>
             <PanelPesanWA data={data} />
-          </div>
+          </motion.div>
         </section>
       </div>
 
       <section id="parameter" className="bagian-landing parameter" aria-labelledby="lb-parameter-judul">
         <div className="wrap">
-          <div className="bagian-kepala-landing">
+          <motion.div className="bagian-kepala-landing" {...animMuncul}>
             <h2 id="lb-parameter-judul">{t('landing.parameter.judul')}</h2>
             <p>{t('landing.parameter.teks')}</p>
-          </div>
+          </motion.div>
           <ParameterGrid data={data} />
         </div>
       </section>
 
       <section id="faq" className="bagian-landing faq-bagian" aria-labelledby="faq-judul">
         <div className="wrap faq">
-          <div className="faq-kepala">
+          <motion.div className="faq-kepala" {...animMuncul}>
             <h2 id="faq-judul">{t('landing.faq.judul')}</h2>
             <p>{t('landing.faq.teks')}</p>
-          </div>
+          </motion.div>
           <IsiFaq />
         </div>
       </section>
