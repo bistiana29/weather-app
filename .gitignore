@@ -36,6 +36,7 @@ modeling/data/
 modeling/notebooks/
 modeling/output/
 frontend/docs/
+frontend/PRODUCT.md
 
 # settings
 .DS_Store
@@ -46,3 +47,9 @@ frontend/docs/
 *.njsproj
 *.sln
 *.sw?
+
+# agents
+.claude/
+.agents/
+.impeccable/
+AGENTS.md
