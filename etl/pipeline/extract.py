@@ -2,7 +2,7 @@
 Extract: mengambil data cuaca mentah dari NASA POWER dan Open-Meteo (Archive, Historical Forecast, Air Quality), dengan retry, jeda, dan penghitung kuota Open-Meteo.
 
 Alur file: ingest.py / backfill.py / stasiun.py / elevasi.py → extract.py → transform.py
-Alur fungsi: fetch_hourly() / fetch_daily_stasiun() / fetch_elevation() → _nasa_get() / _openmeteo_get() (acquire_budget()) → _get_json() → transform.nasa_to_frame() / openmeteo_to_frame()
+Alur fungsi: fetch_hourly() / fetch_daily_stasiun() / fetch_elevation() → _nasa_get() / _openmeteo_get() (acquire_budget()) → _get_json() → transform.nasa_to_frame() / openmeteo_to_frame(); payload_elevation()
 """
 import json
 import logging
@@ -241,26 +241,34 @@ def fetch_hourly(source: str, kelurahan_id: int, lat: float, lon: float, start: 
     return df[(t >= pd.Timestamp(start)) & (t <= pd.Timestamp(end))].reset_index(drop=True)
 
 
-# Mengambil data daily satu stasiun BMKG; elevasi tidak di-set (default API) seperti data hourly
+# Membaca elevasi titik grid dari metadata respons (NASA: geometry.coordinates[2], Open-Meteo: elevation)
+def payload_elevation(source: str, payload: dict) -> float | None:
+    if source == "nasa":
+        coords = payload.get("geometry", {}).get("coordinates", [])
+        return coords[2] if len(coords) > 2 else None
+    return payload.get("elevation")
+
+
+# Mengambil data daily satu stasiun BMKG beserta elevasi titik grid dari respons yang sama; elevasi tidak di-set (default API)
 def fetch_daily_stasiun(spec: params.TableSpec, id_wmo: int, lat: float, lon: float,
-                        start: date, end: date) -> pd.DataFrame:
+                        start: date, end: date) -> tuple[pd.DataFrame, float | None]:
     if spec.source == "nasa":
-        df = transform.nasa_to_frame(_nasa_get(spec, lat, lon, start, end), spec, id_wmo)
+        payload = _nasa_get(spec, lat, lon, start, end)
+        df = transform.nasa_to_frame(payload, spec, id_wmo)
     else:
         payload = _openmeteo_get(ARCHIVE_URL, spec, "default", lat, lon, start, end,
                                  {"wind_speed_unit": config.OPENMETEO_WIND_UNIT, "timezone": config.LOCAL_TZ})
         df = transform.openmeteo_to_frame(payload, spec, id_wmo, "default")
-    return transform.drop_all_null(transform.drop_future(df, spec), spec)
+    return transform.drop_all_null(transform.drop_future(df, spec), spec), payload_elevation(spec.source, payload)
 
 
-# Mengambil elevasi titik grid dari metadata respons satu hari (NASA: geometry, Open-Meteo: elevation)
+# Mengambil elevasi titik grid dari metadata respons satu hari
 def fetch_elevation(spec: params.TableSpec, endpoint: str, lat: float, lon: float, day: date) -> float | None:
     if spec.source == "nasa":
-        coords = _nasa_get(spec, lat, lon, day, day).get("geometry", {}).get("coordinates", [])
-        return coords[2] if len(coords) > 2 else None
+        return payload_elevation("nasa", _nasa_get(spec, lat, lon, day, day))
     one = params.TableSpec(spec.name, spec.source, spec.granularity, (spec.params_for(endpoint)[0],))
     if spec.granularity == "daily":
         url, extra = ARCHIVE_URL, {"wind_speed_unit": config.OPENMETEO_WIND_UNIT, "timezone": config.LOCAL_TZ}
     else:
         url, extra = OPENMETEO_HOURLY_ENDPOINTS[endpoint]
-    return _openmeteo_get(url, one, endpoint, lat, lon, day, day, extra).get("elevation")
+    return payload_elevation("openmeteo", _openmeteo_get(url, one, endpoint, lat, lon, day, day, extra))

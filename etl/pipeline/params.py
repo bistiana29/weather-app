@@ -2,7 +2,7 @@
 Pendukung: daftar parameter dan nama kolom bersatuan "<kode API> (<satuan>)" untuk setiap tabel data.
 
 Alur file: dipakai semua file kecuali config.py; tidak memanggil file lain
-Alur fungsi: Param → TableSpec → NASA_HOURLY / OPENMETEO_HOURLY / *_DAILY_STASIUN → get_spec()
+Alur fungsi: Param → TableSpec → NASA_HOURLY / OPENMETEO_HOURLY / *_DAILY_STASIUN / EXTRA_* → get_spec()
 """
 from dataclasses import dataclass
 
@@ -80,6 +80,7 @@ NASA_DAILY_STASIUN = TableSpec("nasa_daily_stasiun", "nasa", "daily", (
     Param("WD2M", "°"),
     Param("PRECTOTCORR", "mm/hari"),
     Param("RH2M", "%"),
+    Param("CLOUD_AMT", "%"),
 ), location_col="id_wmo")
 
 # Archive API tidak menyediakan visibility, jadi kolom itu diambil dari Historical Forecast API.
@@ -108,6 +109,7 @@ OPENMETEO_DAILY_STASIUN = TableSpec("openmeteo_daily_stasiun", "openmeteo", "dai
     Param("precipitation_sum", "mm"),
     Param("relative_humidity_2m_mean", "%"),
     Param("sunshine_duration", "s"),
+    Param("cloud_cover_mean", "%"),
 ), location_col="id_wmo")
 
 # Backfill parameter baru: hanya kolom baru yang disimpan; T2M dan temperature_2m diminta ulang sebagai bahan DPD
@@ -128,6 +130,17 @@ EXTRA_TABLES = {
     "openmeteo_air_quality": TableSpec("openmeteo_hourly", "openmeteo", "hourly", (
         Param("pm2_5", "µg/m³", endpoint="air_quality", api_unit="μg/m³"),
     )),
+}
+
+# Backfill parameter baru daily stasiun: hanya kolom baru. Kunci = identitas run di ingestion_log
+# (tujuan "daily_extra:<kunci>"), satu per endpoint API.
+EXTRA_STASIUN_TABLES = {
+    "power_daily": TableSpec("nasa_daily_stasiun", "nasa", "daily", (
+        Param("CLOUD_AMT", "%"),
+    ), location_col="id_wmo"),
+    "archive_daily": TableSpec("openmeteo_daily_stasiun", "openmeteo", "daily", (
+        Param("cloud_cover_mean", "%"),
+    ), location_col="id_wmo"),
 }
 
 TABLES = {t.source: t for t in (NASA_HOURLY, OPENMETEO_HOURLY)}

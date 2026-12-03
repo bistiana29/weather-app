@@ -1,8 +1,8 @@
 """
 Pengendali: mengambil data daily NASA POWER dan Open-Meteo di titik 3 stasiun BMKG ke Postgres, untuk validasi sumber.
 
-Alur file: manual → stasiun.py → extract.py, load.py
-Alur fungsi: main() → load_stasiun_csv() → sync_stasiun() → run() → extract.fetch_daily_stasiun() → load.upsert()
+Alur file: manual → stasiun.py → extract.py, load.py, elevasi.py
+Alur fungsi: main() → load.load_stasiun_csv() → sync_stasiun() → load.checkpoint_done() (--extra) → run() → extract.fetch_daily_stasiun() → load.upsert() → elevasi.simpan_elevasi()
 """
 import argparse
 import logging
@@ -11,21 +11,9 @@ from datetime import date
 
 import pandas as pd
 
-from . import config, extract, load, params
+from . import config, elevasi, extract, load, params
 
 logger = logging.getLogger(__name__)
-
-# Membaca dan memvalidasi CSV stasiun BMKG, lalu mengganti nama kolomnya
-def load_stasiun_csv() -> pd.DataFrame:
-    raw = pd.read_csv(config.STASIUN_CSV)
-    expected = ["ID_WMO", "Stasiun", "Latitude", "Longitude", "elevasi"]
-    if list(raw.columns) != expected:
-        raise ValueError(f"Kolom CSV harus {expected}, dapat {list(raw.columns)}")
-    df = raw.rename(columns={"ID_WMO": "id_wmo", "Stasiun": "nama", "Latitude": "latitude",
-                             "Longitude": "longitude", "elevasi": "elevasi_m"})
-    if df["id_wmo"].duplicated().any() or df[["latitude", "longitude"]].isna().any().any():
-        raise ValueError("id_wmo harus unik dan koordinat tidak boleh kosong")
-    return df
 
 
 # Menyamakan tabel stasiun_bmkg dengan isi CSV
@@ -40,45 +28,60 @@ ON CONFLICT (id_wmo) DO UPDATE SET nama = EXCLUDED.nama, latitude = EXCLUDED.lat
     conn.commit()
 
 
-# Mengambil semua stasiun satu sumber lalu menulis sekali lewat load.upsert()
-def run(conn, spec: params.TableSpec, stasiun: pd.DataFrame, start: date, end: date) -> None:
+# Mengambil semua stasiun satu endpoint, menulis sekali lewat load.upsert(), lalu mencatat elevasi titik grid dari respons yang sama
+def run(conn, spec: params.TableSpec, stasiun: pd.DataFrame, start: date, end: date,
+        job: str = "stasiun", tujuan: str | None = None) -> None:
     t_start, t_end = load.day_bounds(start, end)
-    log_id = load.log_start(conn, "stasiun", spec.source, spec.granularity, None, t_start, t_end, spec.name)
+    log_id = load.log_start(conn, job, spec.source, spec.granularity, None, t_start, t_end, tujuan or spec.name)
     try:
-        frames = [extract.fetch_daily_stasiun(spec, int(r.id_wmo), float(r.latitude), float(r.longitude), start, end)
-                  for r in stasiun.itertuples(index=False)]
+        frames, elev_rows = [], []
+        ep = elevasi.endpoint_name(spec, "default")
+        for r in stasiun.itertuples(index=False):
+            df, elev = extract.fetch_daily_stasiun(spec, int(r.id_wmo), float(r.latitude), float(r.longitude), start, end)
+            frames.append(df)
+            elev_rows += [("stasiun", str(r.id_wmo), spec.source, ep, c, elev) for c in spec.value_cols]
         combined = pd.concat([f for f in frames if not f.empty], ignore_index=True)
         stats = load.upsert(conn, spec, combined)
+        elevasi.simpan_elevasi(conn, elev_rows)
         load.log_finish(conn, log_id, "success", jumlah_baris=len(combined))
-        logger.info("[stasiun] %s (%d stasiun, %s..%s): rows=%d, inserted=%d, updated=%d, unchanged=%d",
-                    spec.name, len(stasiun), start, end, len(combined), stats["inserted"], stats["updated"],
-                    stats["unchanged"])
+        logger.info("[%s] %s %s (%d stasiun, %s..%s): rows=%d, inserted=%d, updated=%d, unchanged=%d",
+                    job, spec.name, spec.value_cols, len(stasiun), start, end, len(combined), stats["inserted"],
+                    stats["updated"], stats["unchanged"])
     except Exception as exc:
         load.log_finish(conn, log_id, "failed", pesan_error=str(exc))
-        logger.exception("[stasiun] Gagal pada %s: %s", spec.name, exc)
+        logger.exception("[%s] Gagal pada %s: %s", job, spec.name, exc)
         raise
 
 
-# Membaca argumen rentang tanggal lalu memanggil run() untuk NASA dan Open-Meteo
+# Membaca argumen rentang tanggal lalu memanggil run() per sumber; --extra hanya mengisi kolom baru per endpoint
 def main(argv: list[str] | None = None) -> int:
     config.setup_logging()
     p = argparse.ArgumentParser(description="Data daily NASA POWER dan Open-Meteo di titik stasiun BMKG")
     p.add_argument("--start-date", type=str, default=config.STASIUN_START.isoformat())
     p.add_argument("--end-date", type=str, default=config.STASIUN_END.isoformat())
+    p.add_argument("--extra", action="store_true",
+                   help="Hanya kolom baru (CLOUD_AMT, cloud_cover_mean); endpoint yang sudah sukses dilewati")
     args = p.parse_args(argv)
     config.acquire_run_lock("stasiun")
 
     start, end = date.fromisoformat(args.start_date), date.fromisoformat(args.end_date)
-    stasiun = load_stasiun_csv()
+    stasiun = load.load_stasiun_csv()
+    if args.extra:
+        tasks = [(spec, "stasiun_extra", f"daily_extra:{key}") for key, spec in params.EXTRA_STASIUN_TABLES.items()]
+    else:
+        tasks = [(spec, "stasiun", None) for spec in params.STASIUN_TABLES.values()]
     ok = True
     with load.connect() as conn:
         load.prepare(conn)
         sync_stasiun(conn, stasiun)
-        for spec in params.STASIUN_TABLES.values():
+        for spec, job, tujuan in tasks:
+            if tujuan and load.checkpoint_done(conn, spec.source, spec.granularity, None,
+                                               *load.day_bounds(start, end), tujuan):
+                logger.info("[%s] %s sudah sukses untuk %s..%s, dilewati", job, tujuan, start, end)
+                continue
+            # Gagalnya satu endpoint tidak membatalkan endpoint lain; exit code 1 bila ada yang gagal.
             try:
-                run(conn, spec, stasiun, start, end)
-            except (extract.RateLimitError, extract.BudgetExceededError):
-                return 1
+                run(conn, spec, stasiun, start, end, job, tujuan)
             except Exception:
                 ok = False
     return 0 if ok else 1
