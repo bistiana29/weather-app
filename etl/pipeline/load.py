@@ -2,7 +2,7 @@
 Load: menyimpan data ke Postgres (lapis panas dan ingestion_log), ke Parquet bulanan di Supabase Storage (lapis dingin), dan ke ringkasan_arsip.
 
 Alur file: ingest.py / backfill.py / stasiun.py / compact.py / elevasi.py / read.py → load.py → transform.py
-Alur fungsi: connect() → prepare() → log_start() → upsert() / stage_monthly_frame() → SupabaseStorageClient.upsert_monthly_parquet() → simpan_ringkasan() → log_finish()
+Alur fungsi: connect() → load_kelurahan() / load_stasiun_csv() → prepare() → log_start() → upsert() / stage_monthly_frame() → SupabaseStorageClient.upsert_monthly_parquet() → simpan_ringkasan() → log_finish()
 """
 import hashlib
 import io
@@ -57,6 +57,19 @@ def load_kelurahan(ids: list[int] | None = None) -> pd.DataFrame:
         df = df[df["kelurahan_id"].isin(ids)].reset_index(drop=True)
         if df.empty:
             raise ValueError(f"Tidak ada kelurahan dengan id {ids}")
+    return df
+
+
+# Membaca dan memvalidasi CSV stasiun BMKG, lalu mengganti nama kolomnya
+def load_stasiun_csv() -> pd.DataFrame:
+    raw = pd.read_csv(config.STASIUN_CSV)
+    expected = ["ID_WMO", "Stasiun", "Latitude", "Longitude", "elevasi"]
+    if list(raw.columns) != expected:
+        raise ValueError(f"Kolom CSV harus {expected}, dapat {list(raw.columns)}")
+    df = raw.rename(columns={"ID_WMO": "id_wmo", "Stasiun": "nama", "Latitude": "latitude",
+                             "Longitude": "longitude", "elevasi": "elevasi_m"})
+    if df["id_wmo"].duplicated().any() or df[["latitude", "longitude"]].isna().any().any():
+        raise ValueError("id_wmo harus unik dan koordinat tidak boleh kosong")
     return df
 
 
@@ -182,12 +195,12 @@ WHERE id = %s""").format(t=I("ingestion_log")),
     conn.commit()
 
 
-# Mengecek apakah potongan dengan rentang dan tujuan yang sama sudah tercatat success
-def checkpoint_done(conn: psycopg.Connection, sumber: str, granularitas: str, kelurahan_id: int,
+# Mengecek apakah potongan dengan rentang dan tujuan yang sama sudah tercatat success; kelurahan_id None untuk stasiun
+def checkpoint_done(conn: psycopg.Connection, sumber: str, granularitas: str, kelurahan_id: int | None,
                     mulai: datetime, akhir: datetime, tujuan: str) -> bool:
     with conn.cursor() as cur:
         cur.execute(S("""SELECT 1 FROM {t} WHERE status = 'success' AND sumber = %s AND granularitas = %s
-AND kelurahan_id = %s AND rentang_mulai = %s AND rentang_akhir = %s
+AND kelurahan_id IS NOT DISTINCT FROM %s AND rentang_mulai = %s AND rentang_akhir = %s
 AND tujuan IS NOT DISTINCT FROM %s LIMIT 1""").format(t=I("ingestion_log")),
                     (sumber, granularitas, kelurahan_id, mulai, akhir, tujuan))
         found = cur.fetchone() is not None

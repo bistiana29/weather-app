@@ -1,14 +1,14 @@
 """
 Pengendali: mengisi sekali tabel elevasi_titik dengan elevasi titik grid dari metadata respons API, untuk 153 kelurahan dan 3 stasiun BMKG.
 
-Alur file: manual → elevasi.py → extract.py, load.py
+Alur file: manual → elevasi.py → extract.py, load.py; stasiun.py → elevasi.py (simpan_elevasi untuk parameter daily baru)
 Alur fungsi: main() → endpoint_params() → existing_keys() → extract.fetch_elevation() → simpan_elevasi()
 """
 import logging
 import sys
 from datetime import date
 
-from . import config, extract, load, params, stasiun
+from . import config, extract, load, params
 from .params import TableSpec
 
 logger = logging.getLogger(__name__)
@@ -58,7 +58,7 @@ def main() -> int:
     config.setup_logging()
     config.acquire_run_lock("elevasi")
     kel = load.load_kelurahan()
-    sta = stasiun.load_stasiun_csv()
+    sta = load.load_stasiun_csv()
     titik = [("kelurahan", [(r.kode_kel, r.latitude, r.longitude) for r in kel.itertuples()],
               [params.NASA_HOURLY, params.OPENMETEO_HOURLY]),
              ("stasiun", [(str(r.id_wmo), r.latitude, r.longitude) for r in sta.itertuples()],

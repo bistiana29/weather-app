@@ -162,9 +162,12 @@ CREATE TABLE IF NOT EXISTS "nasa_daily_stasiun" (
     "WD2M (°)" real,
     "PRECTOTCORR (mm/hari)" real,
     "RH2M (%)" real,
+    "CLOUD_AMT (%)" real,
     fetched_at timestamptz NOT NULL DEFAULT now(),
     PRIMARY KEY (id_wmo, "tanggal")
 );
+
+ALTER TABLE "nasa_daily_stasiun" ADD COLUMN IF NOT EXISTS "CLOUD_AMT (%)" real;
 
 COMMENT ON COLUMN "nasa_daily_stasiun"."T2M (°C)" IS 'Temperature at 2 Meters';
 
@@ -182,6 +185,8 @@ COMMENT ON COLUMN "nasa_daily_stasiun"."PRECTOTCORR (mm/hari)" IS 'Precipitation
 
 COMMENT ON COLUMN "nasa_daily_stasiun"."RH2M (%)" IS 'Relative Humidity at 2 Meters';
 
+COMMENT ON COLUMN "nasa_daily_stasiun"."CLOUD_AMT (%)" IS 'Cloud Amount';
+
 COMMENT ON COLUMN "nasa_daily_stasiun"."tanggal" IS 'Tanggal LST (NASA POWER time-standard=LST)';
 
 COMMENT ON COLUMN "nasa_daily_stasiun"."fetched_at" IS 'Terakhir kali baris menerima setidaknya satu nilai non-NULL baru dari sumber';
@@ -198,9 +203,12 @@ CREATE TABLE IF NOT EXISTS "openmeteo_daily_stasiun" (
     "precipitation_sum (mm)" real,
     "relative_humidity_2m_mean (%)" real,
     "sunshine_duration (s)" real,
+    "cloud_cover_mean (%)" real,
     fetched_at timestamptz NOT NULL DEFAULT now(),
     PRIMARY KEY (id_wmo, "tanggal")
 );
+
+ALTER TABLE "openmeteo_daily_stasiun" ADD COLUMN IF NOT EXISTS "cloud_cover_mean (%)" real;
 
 COMMENT ON COLUMN "openmeteo_daily_stasiun"."temperature_2m_mean (°C)" IS 'Mean daily air temperature at 2 meters above ground';
 
@@ -219,6 +227,8 @@ COMMENT ON COLUMN "openmeteo_daily_stasiun"."precipitation_sum (mm)" IS 'Sum of 
 COMMENT ON COLUMN "openmeteo_daily_stasiun"."relative_humidity_2m_mean (%)" IS 'Mean daily relative humidity at 2 meters above ground';
 
 COMMENT ON COLUMN "openmeteo_daily_stasiun"."sunshine_duration (s)" IS 'Number of seconds of sunshine per day';
+
+COMMENT ON COLUMN "openmeteo_daily_stasiun"."cloud_cover_mean (%)" IS 'Mean daily total cloud cover (Archive API)';
 
 COMMENT ON COLUMN "openmeteo_daily_stasiun"."tanggal" IS 'Tanggal lokal Asia/Jakarta';
 
@@ -332,7 +342,8 @@ panas AS (
     CROSS JOIN LATERAL (VALUES
         ('T2M (°C)', t."T2M (°C)"), ('T2M_MAX (°C)', t."T2M_MAX (°C)"), ('T2M_MIN (°C)', t."T2M_MIN (°C)"),
         ('WS2M (m/s)', t."WS2M (m/s)"), ('WS2M_MAX (m/s)', t."WS2M_MAX (m/s)"), ('WD2M (°)', t."WD2M (°)"),
-        ('PRECTOTCORR (mm/hari)', t."PRECTOTCORR (mm/hari)"), ('RH2M (%)', t."RH2M (%)")
+        ('PRECTOTCORR (mm/hari)', t."PRECTOTCORR (mm/hari)"), ('RH2M (%)', t."RH2M (%)"),
+        ('CLOUD_AMT (%)', t."CLOUD_AMT (%)")
     ) AS p (parameter, nilai)
     UNION ALL
     SELECT 'openmeteo', 'hourly', p.parameter, t.waktu, p.nilai
@@ -352,7 +363,7 @@ panas AS (
         ('temperature_2m_min (°C)', t."temperature_2m_min (°C)"), ('wind_speed_10m_mean (kn)', t."wind_speed_10m_mean (kn)"),
         ('wind_speed_10m_max (kn)', t."wind_speed_10m_max (kn)"), ('wind_direction_10m_dominant (°)', t."wind_direction_10m_dominant (°)"),
         ('precipitation_sum (mm)', t."precipitation_sum (mm)"), ('relative_humidity_2m_mean (%)', t."relative_humidity_2m_mean (%)"),
-        ('sunshine_duration (s)', t."sunshine_duration (s)")
+        ('sunshine_duration (s)', t."sunshine_duration (s)"), ('cloud_cover_mean (%)', t."cloud_cover_mean (%)")
     ) AS p (parameter, nilai)
 ),
 gabung AS (

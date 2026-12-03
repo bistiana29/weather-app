@@ -59,6 +59,7 @@ flowchart LR
     ING & BF & ST & EL --> E["extract.py"]
     E --> T["transform.py"]
     ING & BF & ST & CP & EL --> L["load.py"]
+    ST --> EL
     RD["read.py"] --> L
     PEND["config.py dan params.py<br/>dipakai hampir semua file"]
 ```
@@ -69,7 +70,7 @@ Pengendali memanggil `extract.py` untuk mengambil data lalu memanggil `load.py` 
 |---|---|---|
 | `ingest.py` | Pengendali: job `hourly` dan `deep_refresh` ke Postgres | `hourly.yml`, `deep_refresh.yml` |
 | `backfill.py` | Pengendali: backfill hourly yang bisa dihentikan dan dilanjutkan | manual di laptop |
-| `stasiun.py` | Pengendali: daily titik stasiun BMKG | manual |
+| `stasiun.py` | Pengendali: daily titik stasiun BMKG; `--extra` untuk parameter baru | manual |
 | `compact.py` | Pengendali: memindahkan hourly lebih tua dari 130 hari ke Parquet | `compact.yml` |
 | `elevasi.py` | Pengendali: mengisi `elevasi_titik` sekali (aman diulang) | manual |
 | `extract.py` | Extract: memanggil API (NASA, Open-Meteo Archive, Historical Forecast, Air Quality), retry, jeda, penghitung kuota per endpoint | `ingest.py`, `backfill.py`, `stasiun.py`, `elevasi.py` |
@@ -87,11 +88,11 @@ Pengendali memanggil `extract.py` untuk mengambil data lalu memanggil `load.py` 
 | Data | `nasa_hourly` | NASA POWER | hourly | 153 kelurahan | 8 parameter: `T2M`, `WS2M`, `WD2M`, `PRECTOTCORR`, `RH2M`, `PS`, `CLOUD_AMT`, `DPD` (= `T2M` − `T2MDEW`; `T2MDEW` tidak disimpan); 130 hari terakhir; kunci `(kelurahan_id, waktu)` |
 | Data | `openmeteo_hourly` | Open-Meteo | hourly | 153 kelurahan | 11 parameter: 7 dari Archive termasuk `cloud_cover`, `visibility` dari Historical Forecast, `pm2_5` dari Air Quality, `DPD` (= `temperature_2m` − `dew_point_2m`; `dew_point_2m` tidak disimpan); 130 hari terakhir |
 | Data | Parquet `weather-archive/{sumber}/hourly/{YYYY}/{YYYY-MM}.parquet` | NASA POWER, Open-Meteo | hourly | 153 kelurahan | data lebih tua dari 130 hari, kolom sama dengan tabel hourly, satu file per bulan WIB, zstd, nilai float32 |
-| Juri | `nasa_daily_stasiun` | NASA POWER | daily | 3 stasiun BMKG | 8 parameter; `tanggal` dalam LST (waktu matahari lokal) |
-| Juri | `openmeteo_daily_stasiun` | Open-Meteo | daily | 3 stasiun BMKG | 9 parameter; `tanggal` dalam WIB |
+| Juri | `nasa_daily_stasiun` | NASA POWER | daily | 3 stasiun BMKG | 9 parameter: `T2M`, `T2M_MAX`, `T2M_MIN`, `WS2M`, `WS2M_MAX`, `WD2M`, `PRECTOTCORR`, `RH2M`, `CLOUD_AMT`; 2024-06-14..2026-06-15; `tanggal` dalam LST (waktu matahari lokal) |
+| Juri | `openmeteo_daily_stasiun` | Open-Meteo | daily | 3 stasiun BMKG | 10 parameter (Archive API): `temperature_2m_mean/max/min`, `wind_speed_10m_mean/max`, `wind_direction_10m_dominant`, `precipitation_sum`, `relative_humidity_2m_mean`, `sunshine_duration`, `cloud_cover_mean`; 2024-06-14..2026-06-15; `tanggal` dalam WIB |
 | Referensi | `kelurahan` | `koordinat_kelurahan_surabaya.csv` | – | 153 kelurahan | `kode_kel`, kecamatan, desa, koordinat, `metode_titik` (centroid atau polylabel) |
 | Referensi | `stasiun_bmkg` | `koordinat_BMKG_surabaya.csv` | – | 3 stasiun BMKG | koordinat dan elevasi stasiun |
-| Referensi | `elevasi_titik` | metadata respons API | – | 153 kelurahan, 3 stasiun BMKG | elevasi titik grid per titik, sumber, endpoint, dan parameter; DPD memakai elevasi endpoint suhunya; diisi sekali |
+| Referensi | `elevasi_titik` | metadata respons API | – | 153 kelurahan, 3 stasiun BMKG | elevasi titik grid per titik, sumber, endpoint, dan parameter; DPD memakai elevasi endpoint suhunya; diisi sekali oleh `elevasi.py`, parameter daily stasiun baru ditambah oleh `stasiun.py` |
 | Catatan | `ingestion_log` | pipeline | – | – | satu baris per run atau potongan backfill: job, rentang, tujuan, status (`running`, `success`, `failed`, `skipped`, `superseded`, `aborted`) |
 | Catatan | `ringkasan_arsip` | pipeline, dihitung dari Parquet | hourly | – | per sumber, bulan, dan parameter: jumlah baris, jumlah terisi, waktu awal dan akhir terisi |
 | Pemantauan | `status_pengambilan_data` (view) | `ingestion_log`, tabel hourly | hourly | – | per sumber: run sukses terakhir, data terbaru, run gagal 24 jam terakhir, persen NULL 7 hari |
@@ -117,6 +118,7 @@ Rincian dari diagram [Alur ETL](#alur-etl).
 - **Upsert COALESCE**: `fetched_at` hanya berubah jika baris menerima nilai non-NULL baru yang berbeda.
 - **Jadwal GitHub bersifat best effort**: run terjadwal bisa terlambat atau dilewati, terutama di awal jam; karena itu menitnya digeser ke :07, :33, dan :43. Celahnya ditutup oleh lookback. GitHub juga menonaktifkan jadwal repo publik yang tidak aktif selama 60 hari.
 - **Backfill hanya manual**: `python -m pipeline.backfill` dijalankan di laptop, dan potongan yang sudah `success` dilewati. `--extra` hanya mengisi parameter baru (`CLOUD_AMT`, `cloud_cover`, `DPD`, `pm2_5`) dengan identitas `job = backfill_extra` dan `tujuan = hourly_extra:<endpoint>` di `ingestion_log`, tanpa menulis ulang kolom lama; `pm2_5` sebelum data Air Quality tersedia (2022-08-04 07:00 WIB) tersimpan NULL. Jangan menjalankannya saat jadwal sedang memakai kuota Open-Meteo, karena penghitung kuota laptop dan runner GitHub tidak saling tahu sehingga total pemakaian bisa melewati batas asli.
+- **Daily stasiun hanya manual**: `python -m pipeline.stasiun` tidak ikut GitHub Actions. `--extra` hanya mengisi parameter daily baru (`CLOUD_AMT`, `cloud_cover_mean`) untuk rentang yang sama dengan kolom lain, satu run per endpoint (`job = stasiun_extra`, `tujuan = daily_extra:power_daily` / `daily_extra:archive_daily`); endpoint yang sudah `success` dilewati, dan gagalnya satu endpoint tidak membatalkan yang lain. Elevasi titik grid parameter yang diambil ikut dicatat di `elevasi_titik` dari respons yang sama.
 
 ## Tree
 
@@ -137,7 +139,7 @@ etl/
 │   ├── load.py                        Postgres, Parquet di Storage, ringkasan_arsip
 │   ├── ingest.py                      job hourly dan deep_refresh
 │   ├── backfill.py                    backfill hourly manual yang bisa dilanjutkan; --extra untuk parameter baru
-│   ├── stasiun.py                     daily titik stasiun BMKG, manual
+│   ├── stasiun.py                     daily titik stasiun BMKG, manual; --extra untuk parameter baru
 │   ├── compact.py                     pindahkan hourly lebih tua dari 130 hari ke Parquet
 │   ├── elevasi.py                     isi elevasi_titik sekali dari metadata respons API
 │   └── read.py                        load_dataset() dan load_stasiun() untuk pemodelan
