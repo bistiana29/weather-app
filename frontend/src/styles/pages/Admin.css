@@ -1286,8 +1286,6 @@ td.heatmap-sel:focus-visible {
   overflow-x: auto;
   overscroll-behavior-x: contain;
   -webkit-overflow-scrolling: touch;
-  scrollbar-width: thin;
-  scrollbar-color: var(--garis-kuat) transparent;
   margin: -4px -4px -10px;
   padding: 4px 4px 10px;
 }

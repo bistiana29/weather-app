@@ -665,8 +665,6 @@
   overflow-x: auto;
   overscroll-behavior-x: contain;
   border-radius: var(--radius-kecil);
-  scrollbar-width: thin;
-  scrollbar-color: var(--garis-kuat) transparent;
 }
 
 /* Prakiraan per jam gagal dimuat: pesan dan tombol coba lagi menggantikan grafik */

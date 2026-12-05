@@ -6,8 +6,58 @@
 
 html {
   -webkit-text-size-adjust: 100%;
-  scrollbar-color: var(--garis-kuat) var(--latar);
   accent-color: var(--biru);
+}
+
+/* Scrollbar global (Chromium/Safari): trek garis putih tipis tanpa tombol panah, thumb navy membulat yang menebal saat di-hover */
+::-webkit-scrollbar {
+  width: 12px;
+  height: 12px;
+}
+
+::-webkit-scrollbar-button {
+  display: none;
+}
+
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+::-webkit-scrollbar-track {
+  border: solid transparent;
+  background-color: var(--putih);
+  background-clip: padding-box;
+}
+
+::-webkit-scrollbar-track:vertical {
+  border-width: 0 5px;
+}
+
+::-webkit-scrollbar-track:horizontal {
+  border-width: 5px 0;
+}
+
+::-webkit-scrollbar-thumb {
+  border: 3px solid transparent;
+  border-radius: var(--radius-pill);
+  background-color: var(--navy);
+  background-clip: padding-box;
+}
+
+::-webkit-scrollbar-thumb:hover,
+::-webkit-scrollbar-thumb:active {
+  border-width: 1.5px;
+}
+
+/* Scrollbar global (Firefox): properti standar hanya dipakai di browser tanpa ::-webkit-scrollbar, agar tidak menimpa gaya di atas */
+@supports not selector(::-webkit-scrollbar) {
+  html {
+    scrollbar-color: var(--navy) var(--putih);
+  }
+
+  * {
+    scrollbar-width: thin;
+  }
 }
 
 body {
