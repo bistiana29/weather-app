@@ -5,3 +5,7 @@ ipykernel
 matplotlib
 jinja2
 arch
+tensorflow
+scikit-learn
+requests
+nbconvert
