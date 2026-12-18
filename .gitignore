@@ -34,6 +34,7 @@ _work/
 # experiments
 modeling/data/
 modeling/notebooks/
+modeling/notebooks/output/
 modeling/output/
 frontend/docs/
 frontend/PRODUCT.md
