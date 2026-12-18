@@ -148,6 +148,65 @@ def upsert(conn: psycopg.Connection, spec: TableSpec, df: pd.DataFrame) -> dict[
     return {"inserted": inserted, "updated": len(flags) - inserted, "unchanged": len(df) - len(flags)}
 
 
+# Membaca batas waktu minimum tabel Postgres dan maksimum arsip di ringkasan_arsip dalam WIB
+def hot_cold_bounds(conn: psycopg.Connection, spec: TableSpec) -> tuple[pd.Timestamp | None, pd.Timestamp | None]:
+    with conn.cursor() as cur:
+        cur.execute(S("SELECT min({tc}) FROM {t}").format(tc=I(spec.time_col), t=I(spec.name)))
+        pg_min_raw = cur.fetchone()[0]
+        cur.execute("SELECT max(waktu_akhir_terisi) FROM ringkasan_arsip WHERE sumber = %s AND granularitas = %s",
+                    (spec.source, spec.granularity))
+        archive_max_raw = cur.fetchone()[0]
+    conn.commit()
+    pg_min = pd.Timestamp(pg_min_raw).tz_convert(config.LOCAL_TZ) if pg_min_raw is not None else None
+    archive_max = pd.Timestamp(archive_max_raw).tz_convert(config.LOCAL_TZ) if archive_max_raw is not None else None
+    return pg_min, archive_max
+
+
+# Menimpa kolom tertentu di Postgres (termasuk menjadi NULL); baris baru hanya disisipkan bila tidak semuanya NULL
+def overwrite_columns(conn: psycopg.Connection, spec: TableSpec, df: pd.DataFrame,
+                      overwrite_cols: list[str]) -> dict[str, int]:
+    if not overwrite_cols:
+        raise ValueError("overwrite_cols tidak boleh kosong")
+    cols = [*spec.key_cols, *overwrite_cols]
+    missing = [c for c in cols if c not in df.columns]
+    if missing:
+        raise ValueError(f"Kolom hilang untuk overwrite {spec.name}: {missing}")
+    df = df[cols].drop_duplicates(subset=list(spec.key_cols), keep="last")
+    if df.empty:
+        return {"inserted": 0, "updated": 0, "unchanged": 0}
+
+    staging = f"stg_ow_{spec.name}"
+    tgt = I(spec.name)
+    k, tc = (I(c) for c in spec.key_cols)
+    ov_ids = [I(c) for c in overwrite_cols]
+    sets = S(", ").join(S("{c} = s.{c}").format(c=c) for c in ov_ids)
+    changed = S(" OR ").join(S("t.{c} IS DISTINCT FROM s.{c}").format(c=c) for c in ov_ids)
+    any_not_null = S(" OR ").join(S("{c} IS NOT NULL").format(c=c) for c in ov_ids)
+    col_list = S(", ").join(I(c) for c in cols)
+
+    with conn.transaction(), conn.cursor() as cur:
+        cur.execute(S("DROP TABLE IF EXISTS pg_temp.{stg}").format(stg=I(staging)))
+        cur.execute(S("CREATE TEMP TABLE {stg} (LIKE {tgt} INCLUDING DEFAULTS) ON COMMIT DROP").format(
+            stg=I(staging), tgt=tgt))
+        with cur.copy(S("COPY {stg} ({cols}) FROM STDIN").format(stg=I(staging), cols=col_list)) as cp:
+            for row in df.itertuples(index=False, name=None):
+                cp.write_row([_clean(v) for v in row])
+        cur.execute(S("""UPDATE {tgt} AS t SET {sets}, fetched_at = clock_timestamp()
+FROM {stg} AS s
+WHERE t.{k} = s.{k} AND t.{tc} = s.{tc} AND ({changed})""").format(
+            tgt=tgt, sets=sets, stg=I(staging), k=k, tc=tc, changed=changed))
+        updated = cur.rowcount
+        cur.execute(S("""INSERT INTO {tgt} ({cols}, fetched_at)
+SELECT {cols}, clock_timestamp() FROM {stg}
+WHERE {any_not_null}
+ON CONFLICT ({k}, {tc}) DO NOTHING""").format(
+            tgt=tgt, cols=col_list, stg=I(staging), any_not_null=any_not_null, k=k, tc=tc))
+        inserted = cur.rowcount
+        cur.execute(S("DROP TABLE IF EXISTS pg_temp.{stg}").format(stg=I(staging)))
+    conn.commit()
+    return {"inserted": inserted, "updated": updated, "unchanged": len(df) - updated - inserted}
+
+
 # Membaca baris tabel hourly/daily dengan filter WHERE; waktu hourly dikembalikan dalam WIB
 def read_frame(conn: psycopg.Connection, spec: TableSpec, where: sql.Composable) -> pd.DataFrame:
     cols = [*spec.key_cols, *spec.value_cols]
@@ -228,6 +287,11 @@ def local_pending_path(source: str, granularity: str, ym: str) -> Path:
     return config.WORK_DIR / "parquet_pending" / remote_object_path(source, granularity, ym)
 
 
+# Path file data backfill overwrite yang belum diunggah (_work/parquet_pending_overwrite/)
+def local_pending_overwrite_path(source: str, granularity: str, ym: str) -> Path:
+    return config.WORK_DIR / "parquet_pending_overwrite" / remote_object_path(source, granularity, ym)
+
+
 # Menulis ke file .tmp lalu mengganti, supaya file tidak setengah tertulis bila proses terhenti
 def write_atomic(path: Path, data: bytes) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -248,6 +312,16 @@ def month_key(df: pd.DataFrame, spec: TableSpec) -> pd.Series:
     return pd.to_datetime(df["waktu"], utc=True).dt.tz_convert(config.LOCAL_TZ).dt.strftime("%Y-%m")
 
 
+# Menyiapkan kunci (kelurahan_id, waktu WIB) dan nilai kolom numerik ke float32
+def _cast_parquet_cols(df: pd.DataFrame, spec: TableSpec, value_cols: list[str]) -> pd.DataFrame:
+    out = df.copy()
+    out["kelurahan_id"] = out["kelurahan_id"].astype("int32")
+    out["waktu"] = pd.to_datetime(out["waktu"], utc=True).dt.tz_convert(config.LOCAL_TZ).dt.floor("us")
+    for c in value_cols:
+        out[c] = pd.to_numeric(out[c], errors="coerce").astype("float32")
+    return out
+
+
 # Merapikan frame untuk Parquet: kolom yang belum ada diisi NULL, buang baris NULL semua, gabung duplikat, int32/float32, urutkan
 def normalize_for_parquet(df: pd.DataFrame, spec: TableSpec) -> pd.DataFrame:
     cols = [*spec.key_cols, *spec.value_cols]
@@ -256,10 +330,7 @@ def normalize_for_parquet(df: pd.DataFrame, spec: TableSpec) -> pd.DataFrame:
     else:
         # reindex: file Parquet lama atau data backfill parameter baru tidak memuat semua kolom.
         out = transform.coalesce_dupes(transform.drop_all_null(df.reindex(columns=cols), spec), spec)
-    out["kelurahan_id"] = out["kelurahan_id"].astype("int32")
-    out["waktu"] = pd.to_datetime(out["waktu"], utc=True).dt.tz_convert(config.LOCAL_TZ).dt.floor("us")
-    for c in spec.value_cols:
-        out[c] = pd.to_numeric(out[c], errors="coerce").astype("float32")
+    out = _cast_parquet_cols(out, spec, spec.value_cols)
     return out.sort_values(list(spec.key_cols), kind="mergesort").reset_index(drop=True)
 
 
@@ -267,6 +338,32 @@ def normalize_for_parquet(df: pd.DataFrame, spec: TableSpec) -> pd.DataFrame:
 def merge_coalesce_frames(existing_df: pd.DataFrame | None, new_df: pd.DataFrame, spec: TableSpec) -> pd.DataFrame:
     frames = [f for f in (existing_df, new_df) if f is not None and not f.empty]
     return normalize_for_parquet(pd.concat(frames, ignore_index=True) if frames else new_df, spec)
+
+
+# Menimpa kolom overwrite_cols pada existing_df (termasuk menjadi NaN); baris baru ditambahkan hanya bila tidak semua NaN
+def merge_overwrite_frames(existing_df: pd.DataFrame | None, patch_df: pd.DataFrame, spec: TableSpec,
+                           overwrite_cols: list[str]) -> pd.DataFrame:
+    p_cols = [*spec.key_cols, *overwrite_cols]
+    patch = _cast_parquet_cols(patch_df[p_cols], spec, overwrite_cols)
+    patch = patch.drop_duplicates(subset=list(spec.key_cols), keep="last")
+    if existing_df is None or existing_df.empty:
+        return normalize_for_parquet(patch, spec)
+
+    keys = list(spec.key_cols)
+    base = _cast_parquet_cols(existing_df.reindex(columns=[*spec.key_cols, *spec.value_cols]), spec, spec.value_cols)
+    base_idx = base.drop_duplicates(subset=keys, keep="last").set_index(keys)
+    patch_idx = patch.set_index(keys)
+
+    common = base_idx.index.intersection(patch_idx.index)
+    if len(common):
+        for c in overwrite_cols:
+            base_idx.loc[common, c] = patch_idx.loc[common, c]
+
+    extra = patch_idx.loc[patch_idx.index.difference(base_idx.index)].dropna(subset=overwrite_cols, how="all")
+    merged = base_idx.reset_index()
+    if not extra.empty:
+        merged = pd.concat([merged, extra.reset_index()], ignore_index=True)
+    return normalize_for_parquet(merged, spec)
 
 
 # Mengubah frame menjadi bytes Parquet berskema tetap dan menolak file 50 MB ke atas
@@ -296,6 +393,23 @@ def stage_monthly_frame(df: pd.DataFrame, spec: TableSpec, ym: str) -> None:
     existing = parquet_bytes_to_dataframe(path.read_bytes(), spec) if path.exists() else None
     raw_bytes, _ = dataframe_to_parquet_bytes(merge_coalesce_frames(existing, df, spec), spec)
     write_atomic(path, raw_bytes)
+
+
+# Menyimpan kolom overwrite_cols (termasuk NULL) ke file pending overwrite bulan ym tanpa drop_all_null
+def stage_overwrite_frame(df: pd.DataFrame, spec: TableSpec, ym: str, overwrite_cols: list[str]) -> None:
+    cols = [*spec.key_cols, *overwrite_cols]
+    path = local_pending_overwrite_path(spec.source, spec.granularity, ym)
+    frames = [parquet_bytes_to_dataframe(path.read_bytes(), spec)[cols]] if path.exists() else []
+    frames.append(df[cols])
+    merged = _cast_parquet_cols(pd.concat(frames, ignore_index=True), spec, overwrite_cols)
+    merged = merged.drop_duplicates(subset=list(spec.key_cols), keep="last")
+    merged = merged.sort_values(list(spec.key_cols), kind="mergesort").reset_index(drop=True)
+    schema = pa.schema([pa.field("kelurahan_id", pa.int32(), nullable=False),
+                        pa.field("waktu", pa.timestamp("us", tz=config.LOCAL_TZ), nullable=False),
+                        *[pa.field(c, pa.float32()) for c in overwrite_cols]])
+    buf = io.BytesIO()
+    pq.write_table(pa.Table.from_pandas(merged, schema=schema, preserve_index=False), buf, compression="zstd")
+    write_atomic(path, buf.getvalue())
 
 
 # Klien REST Supabase Storage untuk bucket weather-archive
@@ -420,6 +534,28 @@ class SupabaseStorageClient:
         logger.info("Parquet %s terverifikasi: %d baris (sebelumnya %d, basis %s), %.1f KB",
                     obj_path, len(norm_df), before_rows, base, len(raw_bytes) / 1024)
         # "frame" berisi isi lengkap file setelah digabung, untuk simpan_ringkasan().
+        return {"before_rows": before_rows, "after_rows": len(norm_df), "bytes": len(raw_bytes), "frame": norm_df}
+
+    # Menimpa kolom overwrite_cols pada Parquet bulan ym (termasuk menjadi NULL), lalu upload_bytes()
+    def overwrite_monthly_parquet(self, spec: TableSpec, ym: str, patch_df: pd.DataFrame,
+                                  overwrite_cols: list[str]) -> dict:
+        obj_path = remote_object_path(spec.source, spec.granularity, ym)
+        local_path = local_staging_path(spec.source, spec.granularity, ym)
+        existing_bytes, base = self._current_bytes(obj_path, local_path)
+        existing_df = parquet_bytes_to_dataframe(existing_bytes, spec) if existing_bytes else None
+        before_rows = 0 if existing_df is None else len(existing_df)
+
+        merged_df = merge_overwrite_frames(existing_df, patch_df, spec, overwrite_cols)
+        raw_bytes, norm_df = dataframe_to_parquet_bytes(merged_df, spec)
+        if len(norm_df) < before_rows:
+            logger.warning("Jumlah baris %s berkurang setelah overwrite %s (%d < %d)",
+                           obj_path, overwrite_cols, len(norm_df), before_rows)
+            if before_rows - len(norm_df) > len(patch_df):
+                raise RuntimeError(f"Penyusutan baris tidak wajar pada {obj_path} ({len(norm_df)} < {before_rows}); batal unggah")
+        self.upload_bytes(obj_path, raw_bytes)
+        write_atomic(local_path, raw_bytes)
+        logger.info("Parquet %s overwrite %s terverifikasi: %d baris (sebelumnya %d, basis %s), %.1f KB",
+                    obj_path, overwrite_cols, len(norm_df), before_rows, base, len(raw_bytes) / 1024)
         return {"before_rows": before_rows, "after_rows": len(norm_df), "bytes": len(raw_bytes), "frame": norm_df}
 
 

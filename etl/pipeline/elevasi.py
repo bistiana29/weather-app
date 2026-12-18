@@ -20,6 +20,11 @@ INSERT_SQL = """INSERT INTO elevasi_titik (jenis_titik, kode_titik, sumber, endp
 VALUES (%s, %s, %s, %s, %s, %s)
 ON CONFLICT (jenis_titik, kode_titik, sumber, endpoint, parameter) DO NOTHING"""
 
+UPSERT_SQL = """INSERT INTO elevasi_titik (jenis_titik, kode_titik, sumber, endpoint, parameter, elevasi_m)
+VALUES (%s, %s, %s, %s, %s, %s)
+ON CONFLICT (jenis_titik, kode_titik, sumber, endpoint, parameter) DO UPDATE
+SET elevasi_m = EXCLUDED.elevasi_m, diambil_pada = now()"""
+
 
 # Nama endpoint di tabel: hourly/daily untuk NASA, archive/historical_forecast/air_quality untuk Open-Meteo
 def endpoint_name(spec: TableSpec, endpoint: str) -> str:
@@ -50,6 +55,13 @@ def existing_keys(conn) -> set[tuple[str, str, str, str, str]]:
 def simpan_elevasi(conn, rows: list[tuple]) -> None:
     with conn.cursor() as cur:
         cur.executemany(INSERT_SQL, rows)
+    conn.commit()
+
+
+# Memperbarui baris elevasi satu titik dan satu endpoint dengan UPSERT
+def perbarui_elevasi(conn, rows: list[tuple]) -> None:
+    with conn.cursor() as cur:
+        cur.executemany(UPSERT_SQL, rows)
     conn.commit()
 
 

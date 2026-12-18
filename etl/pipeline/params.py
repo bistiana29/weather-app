@@ -143,6 +143,11 @@ EXTRA_STASIUN_TABLES = {
     ), location_col="id_wmo"),
 }
 
+# Backfill ulang visibility dengan models=ncep_gfs_global; hanya kolom visibility yang ditimpa.
+VISIBILITY_TABLE = TableSpec("openmeteo_hourly", "openmeteo", "hourly", (
+    Param("visibility", "m", endpoint="historical_forecast"),
+))
+
 TABLES = {t.source: t for t in (NASA_HOURLY, OPENMETEO_HOURLY)}
 STASIUN_TABLES = {t.source: t for t in (NASA_DAILY_STASIUN, OPENMETEO_DAILY_STASIUN)}
 SOURCES = ("nasa", "openmeteo")

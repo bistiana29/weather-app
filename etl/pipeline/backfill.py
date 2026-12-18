@@ -12,7 +12,7 @@ from datetime import date, datetime, time as dtime, timedelta
 
 import pandas as pd
 
-from . import config, extract, load, params
+from . import config, elevasi, extract, load, params
 from .params import TableSpec
 
 logger = logging.getLogger(__name__)
@@ -20,13 +20,21 @@ logger = logging.getLogger(__name__)
 FLUSH_EVERY_CHUNKS = 10
 
 
-# Daftar tugas (sumber, spec yang diambil, tujuan di ingestion_log), job, dan batas akhir untuk mode biasa atau --extra
-def backfill_tasks(extra: bool) -> tuple[list[tuple[str, TableSpec, str]], str, datetime]:
-    if extra:
-        return ([(spec.source, spec, f"hourly_extra:{key}") for key, spec in params.EXTRA_TABLES.items()],
-                "backfill_extra", config.EXTRA_BACKFILL_END)
-    return ([(source, params.get_spec(source), "backfill_chunk") for source in params.SOURCES],
-            "backfill", config.BACKFILL_END)
+# Daftar tugas (sumber, spec yang diambil, tujuan di ingestion_log), job, dan batas akhir untuk mode biasa, --extra, atau --visibility
+def backfill_tasks(extra: bool, visibility: bool = False,
+                   end_date: str | None = None) -> tuple[list[tuple[str, TableSpec, str]], str, datetime]:
+    if visibility:
+        tasks = [("openmeteo", params.VISIBILITY_TABLE, "hourly_visibility:ncep_gfs_global")]
+        job, end = "backfill_visibility", config.VISIBILITY_BACKFILL_END
+    elif extra:
+        tasks = [(spec.source, spec, f"hourly_extra:{key}") for key, spec in params.EXTRA_TABLES.items()]
+        job, end = "backfill_extra", config.EXTRA_BACKFILL_END
+    else:
+        tasks = [(source, params.get_spec(source), "backfill_chunk") for source in params.SOURCES]
+        job, end = "backfill", config.BACKFILL_END
+    if end_date:
+        end = datetime.combine(date.fromisoformat(end_date), dtime(23, 0), tzinfo=config.WIB)
+    return tasks, job, end
 
 
 # Memotong rentang per tahun WIB (1 Jan 00:00 sampai 31 Des 23:00), dipangkas ke start..end
@@ -43,6 +51,19 @@ def split_hot_cold(df: pd.DataFrame, spec: TableSpec, cutoff_date: date) -> tupl
     cutoff = pd.Timestamp(datetime.combine(cutoff_date, dtime.min, tzinfo=config.WIB))
     is_hot = pd.to_datetime(df["waktu"], utc=True) >= cutoff
     return df[is_hot].reset_index(drop=True), df[~is_hot].reset_index(drop=True)
+
+
+# Memisahkan baris untuk Postgres (>= min(pg_min, cutoff)) dan Parquet (<= archive_max atau < hot_floor)
+def split_hot_cold_overwrite(df: pd.DataFrame, pg_min: pd.Timestamp | None, archive_max: pd.Timestamp | None,
+                             cutoff_date: date) -> tuple[pd.DataFrame, pd.DataFrame]:
+    if df.empty:
+        return df.copy(), df.copy()
+    cutoff = pd.Timestamp(datetime.combine(cutoff_date, dtime.min, tzinfo=config.WIB))
+    hot_floor = min(pg_min, cutoff) if pg_min is not None else cutoff
+    t = pd.to_datetime(df["waktu"], utc=True)
+    is_hot = t >= hot_floor
+    is_cold = (t <= archive_max) | (~is_hot) if archive_max is not None else (~is_hot)
+    return df[is_hot].reset_index(drop=True), df[is_cold].reset_index(drop=True)
 
 
 # Membaca semua potongan berstatus success milik job ini dari ingestion_log
@@ -89,17 +110,27 @@ def unflushed_months() -> set[tuple[str, str, str]]:
             for path in (config.WORK_DIR / "parquet_pending").glob("*/hourly/*/*.parquet")}
 
 
-# Mengunggah file pending lewat load.upsert_monthly_parquet() dan load.simpan_ringkasan(), lalu menghapus file pending
+# Mencari file pending overwrite yang belum terunggah
+def unflushed_overwrite_months() -> set[tuple[str, str, str]]:
+    return {(path.parts[-4], path.parts[-3], path.stem)
+            for path in (config.WORK_DIR / "parquet_pending_overwrite").glob("*/hourly/*/*.parquet")}
+
+
+# Mengunggah file pending lewat upsert_monthly_parquet() atau overwrite_monthly_parquet(), lalu menghapus file pending
 def flush_dirty_months(conn, storage_client: load.SupabaseStorageClient, dirty_months: set[tuple[str, str, str]],
-                       job: str = "backfill_flush") -> None:
+                       job: str = "backfill_flush", overwrite_cols: list[str] | None = None) -> None:
     for source, granularity, ym in sorted(dirty_months):
         spec = params.get_spec(source)
-        pending_path = load.local_pending_path(source, granularity, ym)
+        pending_path = (load.local_pending_overwrite_path(source, granularity, ym)
+                        if overwrite_cols else load.local_pending_path(source, granularity, ym))
         if pending_path.exists():
             log_id = load.log_start(conn, job, source, granularity, None, None, None, f"storage:{ym}")
             try:
                 pending = load.parquet_bytes_to_dataframe(pending_path.read_bytes(), spec)
-                info = storage_client.upsert_monthly_parquet(spec, ym, pending)
+                if overwrite_cols:
+                    info = storage_client.overwrite_monthly_parquet(spec, ym, pending, overwrite_cols)
+                else:
+                    info = storage_client.upsert_monthly_parquet(spec, ym, pending)
                 load.simpan_ringkasan(conn, spec, ym, info["frame"])
                 load.log_finish(conn, log_id, "success", jumlah_baris=info["after_rows"])
             except KeyboardInterrupt:
@@ -122,9 +153,14 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--estimate-only", action="store_true", help="Hanya tampilkan perkiraan kuota dan durasi")
     p.add_argument("--extra", action="store_true",
                    help="Hanya parameter baru (CLOUD_AMT, cloud_cover, DPD, pm2_5) sampai 2026-11-27 23:00 WIB")
+    p.add_argument("--visibility", action="store_true",
+                   help="Ambil ulang visibility (models=ncep_gfs_global) dan timpa kolom visibility (m)")
+    p.add_argument("--end-date", type=str, default=None, help="Tanggal akhir (YYYY-MM-DD, WIB)")
     args = p.parse_args(argv)
+    if args.extra and args.visibility:
+        p.error("--extra dan --visibility tidak dapat digabung")
 
-    tasks, job, end = backfill_tasks(args.extra)
+    tasks, job, end = backfill_tasks(args.extra, args.visibility, args.end_date)
     cutoff_date = datetime.now(config.WIB).date() - timedelta(days=config.HOT_DAYS)
     kel_ids = [int(x) for x in args.kelurahan_ids.split(",") if x.strip()] if args.kelurahan_ids else None
     kel_df = load.load_kelurahan(kel_ids)
@@ -157,11 +193,12 @@ def main(argv: list[str] | None = None) -> int:
     processed = 0
     stopped_by: Exception | None = None
     flush_job = f"{job}_flush"
+    overwrite_cols = list(params.VISIBILITY_TABLE.value_cols) if args.visibility else None
 
     # Memanggil flush_dirty_months() lalu menandai success potongan yang datanya ikut terunggah
     def commit_chunks(final: bool = False) -> None:
         try:
-            flush_dirty_months(conn, storage_client, dirty_months, flush_job)
+            flush_dirty_months(conn, storage_client, dirty_months, flush_job, overwrite_cols=overwrite_cols)
         except BaseException as exc:
             # Jika unggahan terakhir gagal, potongannya dicatat failed/aborted agar diambil ulang pada run berikutnya.
             if final:
@@ -177,10 +214,13 @@ def main(argv: list[str] | None = None) -> int:
     logger.info("========== Run %s mulai ==========", job)
     with load.connect() as conn:
         load.prepare(conn)
-        leftover = unflushed_months()
+        leftover = unflushed_overwrite_months() if args.visibility else unflushed_months()
         if leftover:
             logger.info("Mengunggah %d file pending yang belum terunggah dari run sebelumnya", len(leftover))
-            flush_dirty_months(conn, storage_client, leftover, flush_job)
+            flush_dirty_months(conn, storage_client, leftover, flush_job, overwrite_cols=overwrite_cols)
+        pg_min, archive_max = (load.hot_cold_bounds(conn, params.OPENMETEO_HOURLY)
+                               if args.visibility else (None, None))
+        elev_updated: set[str] = set()
         try:
             for (source, spec, tujuan), (s, e) in itertools.product(tasks, slices):
                 full_spec = params.get_spec(source)
@@ -191,14 +231,30 @@ def main(argv: list[str] | None = None) -> int:
                         continue
                     log_id = load.log_start(conn, job, source, granularity, kel_id, s, e, tujuan)
                     try:
-                        df = extract.fetch_hourly(source, kel_id, float(r.latitude), float(r.longitude), s, e, spec)
-                        hot_df, cold_df = split_hot_cold(df, spec, cutoff_date)
-                        if not hot_df.empty:
-                            load.upsert(conn, spec, hot_df)
-                        if not cold_df.empty:
-                            for ym, grp in cold_df.groupby(load.month_key(cold_df, spec)):
-                                load.stage_monthly_frame(grp, full_spec, str(ym))
-                                dirty_months.add((source, granularity, str(ym)))
+                        if args.visibility:
+                            df, elev = extract.fetch_visibility_hourly(kel_id, float(r.latitude), float(r.longitude),
+                                                                       s, e, spec)
+                            if r.kode_kel not in elev_updated:
+                                elevasi.perbarui_elevasi(
+                                    conn, [("kelurahan", r.kode_kel, "openmeteo", "historical_forecast",
+                                            "visibility (m)", elev)])
+                                elev_updated.add(r.kode_kel)
+                            hot_df, cold_df = split_hot_cold_overwrite(df, pg_min, archive_max, cutoff_date)
+                            if not hot_df.empty:
+                                load.overwrite_columns(conn, full_spec, hot_df, overwrite_cols)
+                            if not cold_df.empty:
+                                for ym, grp in cold_df.groupby(load.month_key(cold_df, spec)):
+                                    load.stage_overwrite_frame(grp, full_spec, str(ym), overwrite_cols)
+                                    dirty_months.add((source, granularity, str(ym)))
+                        else:
+                            df = extract.fetch_hourly(source, kel_id, float(r.latitude), float(r.longitude), s, e, spec)
+                            hot_df, cold_df = split_hot_cold(df, spec, cutoff_date)
+                            if not hot_df.empty:
+                                load.upsert(conn, spec, hot_df)
+                            if not cold_df.empty:
+                                for ym, grp in cold_df.groupby(load.month_key(cold_df, spec)):
+                                    load.stage_monthly_frame(grp, full_spec, str(ym))
+                                    dirty_months.add((source, granularity, str(ym)))
                         awaiting_flush.append((log_id, len(df)))
                     except extract.BudgetExceededError as exc:
                         load.log_finish(conn, log_id, "skipped", pesan_error=str(exc))
@@ -218,7 +274,7 @@ def main(argv: list[str] | None = None) -> int:
                         raise
                     processed += 1
                     logger.info("[%s] %s kel=%d (%s..%s WIB): total=%d (hot=%d, cold=%d)",
-                                job, tujuan if args.extra else f"{source}/{granularity}", kel_id,
+                                job, tujuan if (args.extra or args.visibility) else f"{source}/{granularity}", kel_id,
                                 s.strftime("%Y-%m-%d %H:%M"), e.strftime("%Y-%m-%d %H:%M"),
                                 len(df), len(hot_df), len(cold_df))
                     if len(awaiting_flush) >= FLUSH_EVERY_CHUNKS:

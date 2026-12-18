@@ -96,7 +96,7 @@ COMMENT ON COLUMN "openmeteo_hourly"."sunshine_duration (s)" IS 'Number of secon
 
 COMMENT ON COLUMN "openmeteo_hourly"."surface_pressure (hPa)" IS 'Atmospheric air pressure at surface';
 
-COMMENT ON COLUMN "openmeteo_hourly"."visibility (m)" IS 'Viewing distance (Historical Forecast API)';
+COMMENT ON COLUMN "openmeteo_hourly"."visibility (m)" IS 'Viewing distance (Historical Forecast API, models=ncep_gfs_global)';
 
 COMMENT ON COLUMN "openmeteo_hourly"."cloud_cover (%)" IS 'Total cloud cover as an area fraction';
 

@@ -29,7 +29,7 @@ BUDGET_FILE = config.WORK_DIR / "openmeteo_budget.json"
 # URL dan parameter tambahan per endpoint Open-Meteo hourly; semua memakai timezone GMT agar kolom waktu sejajar.
 OPENMETEO_HOURLY_ENDPOINTS = {
     "default": (ARCHIVE_URL, {"wind_speed_unit": config.OPENMETEO_WIND_UNIT, "timezone": "GMT"}),
-    "historical_forecast": (HISTORICAL_FORECAST_URL, {"timezone": "GMT"}),
+    "historical_forecast": (HISTORICAL_FORECAST_URL, {"timezone": "GMT", "models": "ncep_gfs_global"}),
     "air_quality": (AIR_QUALITY_URL, {"timezone": "GMT"}),
 }
 ENDPOINT_LABEL = {"default": "archive", "historical_forecast": "historical_forecast", "air_quality": "air_quality"}
@@ -247,6 +247,20 @@ def payload_elevation(source: str, payload: dict) -> float | None:
         coords = payload.get("geometry", {}).get("coordinates", [])
         return coords[2] if len(coords) > 2 else None
     return payload.get("elevation")
+
+
+# Mengambil visibility (models=ncep_gfs_global) tanpa membuang baris NULL, sekaligus mengembalikan elevasi titik grid
+def fetch_visibility_hourly(kelurahan_id: int, lat: float, lon: float, start: datetime, end: datetime,
+                            spec: params.TableSpec = params.VISIBILITY_TABLE) -> tuple[pd.DataFrame, float | None]:
+    d_start, d_end = utc_dates(start, end)
+    url, extra = OPENMETEO_HOURLY_ENDPOINTS["historical_forecast"]
+    payload = _openmeteo_get(url, spec, "historical_forecast", lat, lon, d_start, d_end, extra)
+    df = transform.drop_future(transform.openmeteo_to_frame(payload, spec, kelurahan_id, "historical_forecast"), spec)
+    elev = payload_elevation("openmeteo", payload)
+    if df.empty:
+        return df, elev
+    t = pd.to_datetime(df["waktu"], utc=True)
+    return df[(t >= pd.Timestamp(start)) & (t <= pd.Timestamp(end))].reset_index(drop=True), elev
 
 
 # Mengambil data daily satu stasiun BMKG beserta elevasi titik grid dari respons yang sama; elevasi tidak di-set (default API)
