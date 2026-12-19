@@ -28,7 +28,7 @@ BUDGET_FILE = config.WORK_DIR / "openmeteo_budget.json"
 
 # URL dan parameter tambahan per endpoint Open-Meteo hourly; semua memakai timezone GMT agar kolom waktu sejajar.
 OPENMETEO_HOURLY_ENDPOINTS = {
-    "default": (ARCHIVE_URL, {"wind_speed_unit": config.OPENMETEO_WIND_UNIT, "timezone": "GMT"}),
+    "default": (ARCHIVE_URL, {"wind_speed_unit": config.OPENMETEO_WIND_UNIT, "timezone": "GMT", "models": "ecmwf_ifs"}),
     "historical_forecast": (HISTORICAL_FORECAST_URL, {"timezone": "GMT", "models": "ncep_gfs_global"}),
     "air_quality": (AIR_QUALITY_URL, {"timezone": "GMT"}),
 }
@@ -271,7 +271,8 @@ def fetch_daily_stasiun(spec: params.TableSpec, id_wmo: int, lat: float, lon: fl
         df = transform.nasa_to_frame(payload, spec, id_wmo)
     else:
         payload = _openmeteo_get(ARCHIVE_URL, spec, "default", lat, lon, start, end,
-                                 {"wind_speed_unit": config.OPENMETEO_WIND_UNIT, "timezone": config.LOCAL_TZ})
+                                 {"wind_speed_unit": config.OPENMETEO_WIND_UNIT, "timezone": config.LOCAL_TZ,
+                                  "models": "ecmwf_ifs"})
         df = transform.openmeteo_to_frame(payload, spec, id_wmo, "default")
     return transform.drop_all_null(transform.drop_future(df, spec), spec), payload_elevation(spec.source, payload)
 
@@ -282,7 +283,8 @@ def fetch_elevation(spec: params.TableSpec, endpoint: str, lat: float, lon: floa
         return payload_elevation("nasa", _nasa_get(spec, lat, lon, day, day))
     one = params.TableSpec(spec.name, spec.source, spec.granularity, (spec.params_for(endpoint)[0],))
     if spec.granularity == "daily":
-        url, extra = ARCHIVE_URL, {"wind_speed_unit": config.OPENMETEO_WIND_UNIT, "timezone": config.LOCAL_TZ}
+        url, extra = ARCHIVE_URL, {"wind_speed_unit": config.OPENMETEO_WIND_UNIT, "timezone": config.LOCAL_TZ,
+                                   "models": "ecmwf_ifs"}
     else:
         url, extra = OPENMETEO_HOURLY_ENDPOINTS[endpoint]
     return payload_elevation("openmeteo", _openmeteo_get(url, one, endpoint, lat, lon, day, day, extra))
