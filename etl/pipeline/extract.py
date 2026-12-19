@@ -30,7 +30,7 @@ BUDGET_FILE = config.WORK_DIR / "openmeteo_budget.json"
 OPENMETEO_HOURLY_ENDPOINTS = {
     "default": (ARCHIVE_URL, {"wind_speed_unit": config.OPENMETEO_WIND_UNIT, "timezone": "GMT", "models": "ecmwf_ifs"}),
     "historical_forecast": (HISTORICAL_FORECAST_URL, {"timezone": "GMT", "models": "ncep_gfs_global"}),
-    "air_quality": (AIR_QUALITY_URL, {"timezone": "GMT"}),
+    "air_quality": (AIR_QUALITY_URL, {"timezone": "GMT", "domains": "cams_global"}),
 }
 ENDPOINT_LABEL = {"default": "archive", "historical_forecast": "historical_forecast", "air_quality": "air_quality"}
 
